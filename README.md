@@ -243,6 +243,89 @@ The dashboard also reads `workqueue_depth` (panel 207) and `crossplane_managed_r
 - Conditions arrive: `count by (env) (argocd_app_condition)` should be non-empty wherever the Argo CD UI shows an app with a condition.
 - One cluster can run several Argo CD instances and controller replicas. The dashboard already keys every app on cluster + namespace + name, so duplicates per replica don't double-count.
 
+## To do: per-resource Crossplane data (panels 712, 713)
+
+**Wanted:** "Crossplane resources per application" (712) and "All Crossplane resources" (713) show data. They are kept in the dashboard on purpose and need no dashboard change: once `crossplane:mr_condition` reaches the dashboard's datasource, they fill.
+
+**Why they are empty:** the providers' own metrics (`crossplane_managed_resource_exists/ready/synced`) only count resources per kind (`gvk`). They never name a resource or its Argo CD app, so no query can build a per-resource or per-app table from them.
+
+**What the panels expect:** one series per managed resource and condition:
+
+| Label | Value |
+|---|---|
+| `env` (`$cluster_label`) | the cluster, added the same way as on every other series |
+| `customresource_group`, `customresource_kind` | the resource's API group and kind |
+| `name` | the resource's name |
+| `app` | the Argo CD application that manages it |
+| `type` | `Ready` or `Synced` |
+| value | `1` if the condition is `True`, else `0` |
+
+Three changes, all outside this dashboard, on every cluster that runs Crossplane:
+
+**1. Export the resources with kube-state-metrics.** The built-in OpenShift kube-state-metrics can't be given extra config, so run a separate small instance (for example in a namespace scraped by user-workload monitoring) with `--custom-resource-state-config-file` and this config. Add one `resources` entry per provider API group; get the groups from `group by (gvk) (crossplane_managed_resource_exists)` (the part before the first `/`).
+
+```yaml
+kind: CustomResourceStateMetrics
+spec:
+  resources:
+    - groupVersionKind:
+        group: "networking.azure.upbound.io"   # one entry per provider API group
+        version: "*"
+        kind: "*"
+      metricNamePrefix: crossplane
+      labelsFromPath:
+        name: [metadata, name]
+        app: [metadata, labels, "argocd.argoproj.io/instance"]
+      metrics:
+        - name: mr_status_condition
+          help: "Crossplane managed resource condition"
+          each:
+            type: StateSet
+            stateSet:
+              labelName: status
+              path: [status, conditions]
+              labelsFromPath:
+                type: [type]
+              valueFrom: [status]
+              list: ["True", "False", "Unknown"]
+```
+
+This produces `crossplane_mr_status_condition{customresource_group, customresource_kind, customresource_version, name, app, type, status}`, with value 1 on the series whose `status` matches.
+
+- Its service account needs a ClusterRole with `get`, `list`, `watch` on those API groups.
+- `version: "*"` / `kind: "*"` wildcards need a recent kube-state-metrics; check the release you deploy supports them, or list each kind.
+- If your Argo CD tracks resources with an annotation instead of the `argocd.argoproj.io/instance` label, export the annotation instead (`app_tracking: [metadata, annotations, "argocd.argoproj.io/tracking-id"]`) and extract the app in the rule below: `label_replace(..., "app", "$1", "app_tracking", "([^:]+):.*")`.
+
+**2. Recording rule** (a PrometheusRule where the series are scraped):
+
+```yaml
+groups:
+  - name: crossplane-mr
+    rules:
+      - record: crossplane:mr_condition
+        expr: |
+          max by (customresource_group, customresource_kind, name, app, type) (
+            crossplane_mr_status_condition{type=~"Ready|Synced", status="True"}
+          )
+          or
+          max by (customresource_group, customresource_kind, name, app, type) (
+            crossplane_mr_status_condition{type=~"Ready|Synced"}
+          ) * 0
+```
+
+The first half is 1 where the condition is True; the `or` half fills the rest with 0. `env` is not in the `by`: it is added later, the same way it is added to every other series from that cluster. If your setup adds it before the rule runs, add `env` to both `by` lists.
+
+**3. Keep list:** add `crossplane:mr_condition` to each cluster's keep list (see the keep-list to-do above). The raw `crossplane_mr_status_condition` doesn't need to be kept.
+
+**Check:**
+- `count by (env) (crossplane:mr_condition{type="Ready"})` should equal `sum by (env) (crossplane_managed_resource_exists)` per cluster, give or take resources that are being created or deleted.
+- `count(crossplane:mr_condition{app=""})` shows resources without an Argo CD app. A few are normal, but if it's most of them, the app label or annotation is wrong.
+- Panels 712 and 713 fill, and the "Not Ready" counts in 712 match the "Not Ready" tile.
+
+**Cost:** two series per managed resource (Ready, Synced). For about 1,000 resources that's about 2,000 series.
+
+**Not verified:** this config hasn't been run against a real cluster (only the label names the panels expect were checked against the dashboard JSON). Dry-run it and adjust paths to your kube-state-metrics version.
+
 ## To do: clicking an app opens it in Argo CD
 
 **Wanted:** in "Apps not Synced & Healthy" (panel 107), clicking an application opens that app's page in Argo CD. "Filter the dashboard by this app" stays as the second choice in the click menu. Optionally do the same in the other app tables (512, 513, 6, 108, 7).
