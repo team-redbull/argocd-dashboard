@@ -101,11 +101,11 @@
           "uid": "${ds}"
         },
         "query": {
-          "query": "query_result(count by (dest_server, managed_cluster) (count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\"), \"dest_server\", \"$1\", \"server\", \"(.*)\")) or on($cluster_label, namespace, dest_server) label_replace(count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\")))",
+          "query": "query_result(count by (dest_server, managed_cluster) (count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\"), \"dest_server\", \"$1\", \"server\", \"(.*)\")) or on($cluster_label, namespace, dest_server) label_replace(count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\")))",
           "refId": "V",
           "qryType": 3
         },
-        "definition": "query_result(count by (dest_server, managed_cluster) (count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\"), \"dest_server\", \"$1\", \"server\", \"(.*)\")) or on($cluster_label, namespace, dest_server) label_replace(count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\")))",
+        "definition": "query_result(count by (dest_server, managed_cluster) (count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\"), \"dest_server\", \"$1\", \"server\", \"(.*)\")) or on($cluster_label, namespace, dest_server) label_replace(count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\")))",
         "refresh": 2,
         "multi": true,
         "includeAll": true,
@@ -203,7 +203,7 @@
         },
         "filters": [],
         "hide": 0,
-        "description": "Extra label filters. They are added to every query, so a label that only argocd_app_info has (env, repo...) empties the sync-count and Argo CD-itself panels."
+        "description": "Extra label filters. They are added to every query, so a label that only argocd_app_info has (repo, dest_namespace...) empties the sync-count, Argo CD-itself and Crossplane panels."
       }
     ]
   },
@@ -1013,7 +1013,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "label_replace((max by (namespace, name, $cluster_label, project, env, dest_namespace, dest_server, autosync_enabled, operation, repo, sync_status, health_status) ((argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=~\"Degraded|Missing\"} * 3 or (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}) * 2 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"false\"} * 1 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} * 0) > 1) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{namespace=~\"$namespace\"}, \"dest_server\", \"$1\", \"server\", \"(.*)\"), \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, name) label_replace(max by (namespace, name, $cluster_label, project, env, dest_namespace, dest_server, autosync_enabled, operation, repo, sync_status, health_status) ((argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=~\"Degraded|Missing\"} * 3 or (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}) * 2 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"false\"} * 1 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} * 0) > 1), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\")), \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
+          "expr": "label_replace((max by (namespace, name, $cluster_label, project, dest_namespace, dest_server, autosync_enabled, operation, repo, sync_status, health_status) ((argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=~\"Degraded|Missing\"} * 3 or (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}) * 2 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"false\"} * 1 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} * 0) > 1) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}, \"dest_server\", \"$1\", \"server\", \"(.*)\"), \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, name) label_replace(max by (namespace, name, $cluster_label, project, dest_namespace, dest_server, autosync_enabled, operation, repo, sync_status, health_status) ((argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=~\"Degraded|Missing\"} * 3 or (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}) * 2 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"false\"} * 1 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} * 0) > 1), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\")), \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1099,7 +1099,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 200
+                "value": 214
               }
             ]
           },
@@ -1157,7 +1157,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 110
               }
             ]
           },
@@ -1200,7 +1200,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 115
+                "value": 104
               }
             ]
           },
@@ -1246,7 +1246,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 105
+                "value": 102
               }
             ]
           },
@@ -1283,19 +1283,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 100
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Project"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 85
+                "value": 104
               }
             ]
           },
@@ -1321,19 +1309,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 145
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Argo CD cluster"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 135
+                "value": 156
               }
             ]
           },
@@ -1344,10 +1320,6 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 140
-              },
-              {
                 "id": "links",
                 "value": [
                   {
@@ -1356,6 +1328,10 @@
                     "targetBlank": true
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 136
               }
             ]
           },
@@ -1368,6 +1344,30 @@
               {
                 "id": "custom.hidden",
                 "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Argo CD cluster"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 88
               }
             ]
           }
@@ -1385,7 +1385,7 @@
       "id": 511,
       "type": "stat",
       "title": "App conditions",
-      "description": "Apps with an Argo CD condition. Errors (SyncError, ComparisonError, InvalidSpecError...) block syncing; warnings (OrphanedResourceWarning...) don't.",
+      "description": "Apps with at least one Argo CD condition (an app with two errors counts once). Errors (SyncError, ComparisonError, InvalidSpecError...) block syncing; warnings (OrphanedResourceWarning...) don't.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -1397,7 +1397,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "count((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or vector(0)",
+          "expr": "count(count by ($cluster_label, namespace, name) ((argocd_app_condition{$cluster_label=~\"$src\", namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) or vector(0)",
           "legendFormat": "Errors",
           "instant": true,
           "range": false
@@ -1408,7 +1408,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "count((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Warning\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or vector(0)",
+          "expr": "count(count by ($cluster_label, namespace, name) ((argocd_app_condition{$cluster_label=~\"$src\", namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Warning\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) or vector(0)",
           "legendFormat": "Warnings",
           "instant": true,
           "range": false
@@ -1521,7 +1521,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sort_desc(max by ($cluster_label, namespace, name, project, condition) ((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} * 2 or argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\"}) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))",
+          "expr": "sort_desc(max by ($cluster_label, namespace, name, project, condition) ((argocd_app_condition{$cluster_label=~\"$src\", namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} * 2 or argocd_app_condition{$cluster_label=~\"$src\", namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\"}) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1591,6 +1591,10 @@
                     "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 224
               }
             ]
           },
@@ -1635,19 +1639,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 210
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Project"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 120
+                "value": 226
               }
             ]
           },
@@ -1659,7 +1651,19 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 92
               }
             ]
           }
@@ -1850,6 +1854,10 @@
                     "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 224
               }
             ]
           },
@@ -1886,12 +1894,12 @@
                 }
               },
               {
-                "id": "custom.width",
-                "value": 130
-              },
-              {
                 "id": "custom.align",
                 "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 112
               }
             ]
           },
@@ -1906,12 +1914,12 @@
                 "value": "dateTimeFromNow"
               },
               {
-                "id": "custom.width",
-                "value": 140
-              },
-              {
                 "id": "custom.align",
                 "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 132
               }
             ]
           },
@@ -1955,7 +1963,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 140
+                "value": 144
               }
             ]
           },
@@ -1971,7 +1979,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 102
               }
             ]
           },
@@ -1983,7 +1991,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 140
               }
             ]
           }
@@ -2525,8 +2533,8 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum by (managed_cluster) (count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"OutOfSync\"}) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\"), \"dest_server\", \"$1\", \"server\", \"(.*)\")) or on($cluster_label, namespace, dest_server) label_replace(count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"OutOfSync\"}), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\"))",
-          "legendFormat": "{{managed_cluster}}"
+          "expr": "sum by ($cluster_label, managed_cluster) (count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"OutOfSync\"}) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\"), \"dest_server\", \"$1\", \"server\", \"(.*)\")) or on($cluster_label, namespace, dest_server) label_replace(count by ($cluster_label, namespace, dest_server) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"OutOfSync\"}), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\"))",
+          "legendFormat": "{{managed_cluster}} ({{$cluster_label}})"
         }
       ],
       "fieldConfig": {
@@ -2651,7 +2659,7 @@
     {
       "id": 604,
       "type": "row",
-      "title": "Managed clusters (filtered by Argo CD instance and managed cluster)",
+      "title": "Managed clusters (filtered by Argo CD cluster, instance and managed cluster)",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -2677,7 +2685,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by ($cluster_label, server, name, k8s_version) (argocd_cluster_info{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
+          "expr": "max by ($cluster_label, namespace, server, name, k8s_version) (argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2689,7 +2697,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "min by ($cluster_label, server) (argocd_cluster_connection_status{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
+          "expr": "min by ($cluster_label, namespace, server) (argocd_cluster_connection_status{$cluster_label=~\"$src\", namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2701,7 +2709,7 @@
             "uid": "${ds}"
           },
           "refId": "C",
-          "expr": "sum by ($cluster_label, server) (count by ($cluster_label, server) (label_replace(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}, \"server\", \"$1\", \"dest_server\", \"(.*)\")))",
+          "expr": "sum by ($cluster_label, namespace, server) (count by ($cluster_label, namespace, server) (label_replace(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}, \"server\", \"$1\", \"dest_server\", \"(.*)\")))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2713,7 +2721,7 @@
             "uid": "${ds}"
           },
           "refId": "D",
-          "expr": "max by ($cluster_label, server) (argocd_cluster_cache_age_seconds{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
+          "expr": "max by ($cluster_label, namespace, server) (argocd_cluster_cache_age_seconds{$cluster_label=~\"$src\", namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2725,7 +2733,7 @@
             "uid": "${ds}"
           },
           "refId": "E",
-          "expr": "max by ($cluster_label, server) (argocd_cluster_api_resource_objects{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
+          "expr": "max by ($cluster_label, namespace, server) (argocd_cluster_api_resource_objects{$cluster_label=~\"$src\", namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2768,7 +2776,8 @@
           "options": {
             "excludeByName": {
               "Time": true,
-              "Value #A": true
+              "Value #A": true,
+              "namespace": true
             },
             "indexByName": {
               "name": 1,
@@ -2839,7 +2848,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 150
+                "value": 112
               }
             ]
           },
@@ -2891,7 +2900,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 106
               }
             ]
           },
@@ -2911,7 +2920,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 170
+                "value": 166
               }
             ]
           },
@@ -2927,31 +2936,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 80
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Cluster"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 140
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Kubernetes"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 110
+                "value": 70
               }
             ]
           },
@@ -2963,7 +2948,43 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cluster"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 92
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kubernetes"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 112
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
               }
             ]
           }
@@ -2987,7 +3008,7 @@
       "id": 211,
       "type": "timeseries",
       "title": "K8s API errors (/min)",
-      "description": "Non-2xx answers from cluster API servers, by cluster and HTTP code. Line colour = cluster; dashed = 5xx (server side), solid = 4xx (e.g. 403 missing RBAC). Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Non-2xx answers from cluster API servers, by cluster and HTTP code. Line colour = cluster; dashed = 5xx (server side), solid = 4xx (e.g. 403 missing RBAC). Filtered by Argo CD cluster, instance and managed cluster; not by app or project (these metrics have no such labels).",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3005,8 +3026,8 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum by (managed_cluster, response_code) (sum by ($cluster_label, namespace, server, response_code) (rate(argocd_app_k8s_request_total{namespace=~\"$namespace\", response_code!~\"2..\"}[5m])) * 60 * on($cluster_label, namespace, server) group_left(managed_cluster) max by ($cluster_label, namespace, server, managed_cluster) (label_replace(argocd_cluster_info{namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, server, response_code) label_replace(sum by ($cluster_label, namespace, server, response_code) (rate(argocd_app_k8s_request_total{namespace=~\"$namespace\", response_code!~\"2..\"}[5m])) * 60, \"managed_cluster\", \"$1\", \"server\", \"https?://([^:/]+).*\"))",
-          "legendFormat": "{{managed_cluster}} {{response_code}}",
+          "expr": "sum by ($cluster_label, managed_cluster, response_code) (sum by ($cluster_label, namespace, server, response_code) (rate(argocd_app_k8s_request_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", response_code!~\"2..\", server=~\"$dest_cluster\"}[5m])) * 60 * on($cluster_label, namespace, server) group_left(managed_cluster) max by ($cluster_label, namespace, server, managed_cluster) (label_replace(argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, server, response_code) label_replace(sum by ($cluster_label, namespace, server, response_code) (rate(argocd_app_k8s_request_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", response_code!~\"2..\", server=~\"$dest_cluster\"}[5m])) * 60, \"managed_cluster\", \"$1\", \"server\", \"https?://([^:/]+).*\"))",
+          "legendFormat": "{{managed_cluster}} ({{$cluster_label}}) {{response_code}}",
           "format": "time_series",
           "instant": false,
           "range": true
@@ -3153,7 +3174,7 @@
       "id": 208,
       "type": "timeseries",
       "title": "Cluster cache age",
-      "description": "Seconds since Argo CD last refreshed its view of each cluster. It normally resets every few minutes; a line that keeps climbing means that cluster is unreachable. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Seconds since Argo CD last refreshed its view of each cluster. It normally resets every few minutes; a line that keeps climbing means that cluster is unreachable. Filtered by Argo CD cluster, instance and managed cluster; not by app or project (these metrics have no such labels).",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3171,8 +3192,8 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by (managed_cluster) (max by ($cluster_label, namespace, server) (argocd_cluster_cache_age_seconds{namespace=~\"$namespace\"}) * on($cluster_label, namespace, server) group_left(managed_cluster) max by ($cluster_label, namespace, server, managed_cluster) (label_replace(argocd_cluster_info{namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, server) label_replace(max by ($cluster_label, namespace, server) (argocd_cluster_cache_age_seconds{namespace=~\"$namespace\"}), \"managed_cluster\", \"$1\", \"server\", \"https?://([^:/]+).*\"))",
-          "legendFormat": "{{managed_cluster}}",
+          "expr": "max by ($cluster_label, managed_cluster) (max by ($cluster_label, namespace, server) (argocd_cluster_cache_age_seconds{$cluster_label=~\"$src\", namespace=~\"$namespace\", server=~\"$dest_cluster\"}) * on($cluster_label, namespace, server) group_left(managed_cluster) max by ($cluster_label, namespace, server, managed_cluster) (label_replace(argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, server) label_replace(max by ($cluster_label, namespace, server) (argocd_cluster_cache_age_seconds{$cluster_label=~\"$src\", namespace=~\"$namespace\", server=~\"$dest_cluster\"}), \"managed_cluster\", \"$1\", \"server\", \"https?://([^:/]+).*\"))",
+          "legendFormat": "{{managed_cluster}} ({{$cluster_label}})",
           "format": "time_series",
           "instant": false,
           "range": true
@@ -3306,7 +3327,7 @@
     {
       "id": 605,
       "type": "row",
-      "title": "Controller & repo-server health (filtered by Argo CD instance)",
+      "title": "Controller & repo-server health (filtered by Argo CD cluster and instance)",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -3320,7 +3341,7 @@
       "id": 202,
       "type": "stat",
       "title": "Reconcile p95",
-      "description": "How long the controller takes to compare an app with Git, 95th percentile over 5 minutes. When this rises, the UI and these panels show stale state. Amber at 2 s, red at 5 s. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "How long the controller takes to compare an app with Git, 95th percentile over 5 minutes. When this rises, the UI and these panels show stale state. Amber at 2 s, red at 5 s. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3338,7 +3359,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m]))))",
+          "expr": "histogram_quantile(0.95, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{$cluster_label=~\"$src\", namespace=~\"$namespace\"}[5m]))))",
           "legendFormat": "",
           "format": "time_series",
           "instant": false,
@@ -3395,7 +3416,7 @@
       "id": 203,
       "type": "stat",
       "title": "Apps queued",
-      "description": "Apps waiting for the controller. A backlog means the controller cannot keep up. Amber at 10, red at 30. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Apps waiting for the controller. A backlog means the controller cannot keep up. Amber at 10, red at 30. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3413,7 +3434,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max (max by ($cluster_label) (workqueue_depth{namespace=~\"$namespace\", name=\"app_reconciliation_queue\"}))",
+          "expr": "max (max by ($cluster_label) (workqueue_depth{$cluster_label=~\"$src\", namespace=~\"$namespace\", name=\"app_reconciliation_queue\"}))",
           "legendFormat": "",
           "format": "time_series",
           "instant": false,
@@ -3470,7 +3491,7 @@
       "id": 204,
       "type": "stat",
       "title": "Git failures",
-      "description": "Failed git fetches by the repo server per minute, now. The sparkline shows the selected range. A broken git host makes many apps go Unknown at once. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Failed git fetches by the repo server per minute, now. The sparkline shows the selected range. A broken git host makes many apps go Unknown at once. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3488,7 +3509,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum (sum by ($cluster_label) (rate(argocd_git_fetch_fail_total{namespace=~\"$namespace\"}[5m]))) * 60 or vector(0)",
+          "expr": "sum (sum by ($cluster_label) (rate(argocd_git_fetch_fail_total{$cluster_label=~\"$src\", namespace=~\"$namespace\"}[5m]))) * 60 or vector(0)",
           "legendFormat": "",
           "format": "time_series",
           "instant": false,
@@ -3541,7 +3562,7 @@
       "id": 205,
       "type": "stat",
       "title": "K8s API errors",
-      "description": "Non-2xx answers from cluster API servers per minute, now: 403 = missing RBAC, 429 = throttling, 5xx = API server trouble. The sparkline shows the selected range. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Non-2xx answers from cluster API servers per minute, now: 403 = missing RBAC, 429 = throttling, 5xx = API server trouble. The sparkline shows the selected range. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3559,7 +3580,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum (sum by ($cluster_label) (rate(argocd_app_k8s_request_total{namespace=~\"$namespace\", response_code!~\"2..\"}[5m]))) * 60 or vector(0)",
+          "expr": "sum (sum by ($cluster_label) (rate(argocd_app_k8s_request_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", response_code!~\"2..\"}[5m]))) * 60 or vector(0)",
           "legendFormat": "",
           "format": "time_series",
           "instant": false,
@@ -3616,7 +3637,7 @@
       "id": 206,
       "type": "timeseries",
       "title": "Reconcile duration p50 / p95",
-      "description": "Median and 95th percentile time to reconcile an app. Dashed lines: 2 s and 5 s. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Median and 95th percentile time to reconcile an app. Dashed lines: 2 s and 5 s. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3634,7 +3655,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m]))))",
+          "expr": "histogram_quantile(0.5, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{$cluster_label=~\"$src\", namespace=~\"$namespace\"}[5m]))))",
           "legendFormat": "p50",
           "format": "time_series",
           "instant": false,
@@ -3646,7 +3667,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m]))))",
+          "expr": "histogram_quantile(0.95, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{$cluster_label=~\"$src\", namespace=~\"$namespace\"}[5m]))))",
           "legendFormat": "p95",
           "format": "time_series",
           "instant": false,
@@ -3740,7 +3761,7 @@
       "id": 207,
       "type": "timeseries",
       "title": "Controller work queues",
-      "description": "Items waiting in the application controller's queues. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Items waiting in the application controller's queues. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3758,7 +3779,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by (name) (max by ($cluster_label, name) (workqueue_depth{namespace=~\"$namespace\"}))",
+          "expr": "max by (name) (max by ($cluster_label, name) (workqueue_depth{$cluster_label=~\"$src\", namespace=~\"$namespace\"}))",
           "legendFormat": "{{name}}",
           "format": "time_series",
           "instant": false,
@@ -3842,7 +3863,7 @@
       "id": 212,
       "type": "timeseries",
       "title": "Pending repo-server requests",
-      "description": "Manifest requests waiting in the repo server, per repo. A backlog usually follows git trouble. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Manifest requests waiting in the repo server, per repo. A backlog usually follows git trouble. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3860,7 +3881,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "label_replace(sum by (repo) (sum by ($cluster_label, repo) (argocd_repo_pending_request_total{namespace=~\"$namespace\"})), \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
+          "expr": "label_replace(sum by (repo) (sum by ($cluster_label, repo) (argocd_repo_pending_request_total{$cluster_label=~\"$src\", namespace=~\"$namespace\"})), \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
           "legendFormat": "{{repo_short}}",
           "format": "time_series",
           "instant": false,
@@ -3944,7 +3965,7 @@
       "id": 209,
       "type": "timeseries",
       "title": "Git request duration p95",
-      "description": "95th percentile duration of git calls from the repo server, by call type. Dashed line: 2 s. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "95th percentile duration of git calls from the repo server, by call type. Dashed line: 2 s. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -3962,7 +3983,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, request_type) (sum by ($cluster_label, le, request_type) (rate(argocd_git_request_duration_seconds_bucket{namespace=~\"$namespace\"}[5m]))))",
+          "expr": "histogram_quantile(0.95, sum by (le, request_type) (sum by ($cluster_label, le, request_type) (rate(argocd_git_request_duration_seconds_bucket{$cluster_label=~\"$src\", namespace=~\"$namespace\"}[5m]))))",
           "legendFormat": "{{request_type}}",
           "format": "time_series",
           "instant": false,
@@ -4064,7 +4085,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum by (request_type) (sum by ($cluster_label, request_type) (rate(argocd_git_request_total{namespace=~\"$namespace\"}[5m]))) * 60",
+          "expr": "sum by (request_type) (sum by ($cluster_label, request_type) (rate(argocd_git_request_total{$cluster_label=~\"$src\", namespace=~\"$namespace\"}[5m]))) * 60",
           "legendFormat": "{{request_type}}"
         }
       ],
@@ -4141,7 +4162,7 @@
       "id": 210,
       "type": "timeseries",
       "title": "Git fetch failures (/min)",
-      "description": "Failed git fetches per minute, per repo. Filtered by the Argo CD instance variable only: these metrics carry no app, project or cluster labels.",
+      "description": "Failed git fetches per minute, per repo. Filtered by Argo CD cluster and instance only: these metrics carry no app, project or managed-cluster labels.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -4159,7 +4180,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "label_replace(sum by (repo) (sum by ($cluster_label, repo) (rate(argocd_git_fetch_fail_total{namespace=~\"$namespace\"}[5m]))) * 60, \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
+          "expr": "label_replace(sum by (repo) (sum by ($cluster_label, repo) (rate(argocd_git_fetch_fail_total{$cluster_label=~\"$src\", namespace=~\"$namespace\"}[5m]))) * 60, \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
           "legendFormat": "{{repo_short}}",
           "format": "time_series",
           "instant": false,
@@ -4243,7 +4264,7 @@
       "type": "row",
       "collapsed": false,
       "panels": [],
-      "title": "Crossplane resources (tiles: all resources; list: filtered by application)",
+      "title": "Crossplane resources (tiles: all resources; list: filtered by Argo CD cluster and application)",
       "gridPos": {
         "x": 0,
         "y": 96,
@@ -4623,7 +4644,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
+          "expr": "max by ($cluster_label, app, customresource_group, customresource_kind, name) (crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Ready\", app=~\"$app\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4634,7 +4655,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Synced\", app=~\"$app\"})",
+          "expr": "max by ($cluster_label, app, customresource_group, customresource_kind, name) (crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Synced\", app=~\"$app\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4645,7 +4666,7 @@
             "uid": "${ds}"
           },
           "refId": "C",
-          "expr": "max by ($cluster_label, app, customresource_kind, name, ready_reason) (label_replace(crossplane:mr_condition{type=\"Ready\", app=~\"$app\"} == 0, \"ready_reason\", \"$1\", \"reason\", \"(.*)\"))",
+          "expr": "max by ($cluster_label, app, customresource_group, customresource_kind, name, ready_reason) (label_replace(crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Ready\", app=~\"$app\"} == 0, \"ready_reason\", \"$1\", \"reason\", \"(.*)\"))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4656,7 +4677,7 @@
             "uid": "${ds}"
           },
           "refId": "D",
-          "expr": "max by ($cluster_label, app, customresource_kind, name, synced_reason) (label_replace(crossplane:mr_condition{type=\"Synced\", app=~\"$app\"} == 0, \"synced_reason\", \"$1\", \"reason\", \"(.*)\"))",
+          "expr": "max by ($cluster_label, app, customresource_group, customresource_kind, name, synced_reason) (label_replace(crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Synced\", app=~\"$app\"} == 0, \"synced_reason\", \"$1\", \"reason\", \"(.*)\"))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4715,7 +4736,8 @@
               "Value #C": true,
               "Value #D": true,
               "Value #A": true,
-              "Value #B": true
+              "Value #B": true,
+              "customresource_group": true
             },
             "indexByName": {
               "app": 1,
@@ -4768,19 +4790,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 200
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Kind"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 90
+                "value": 202
               }
             ]
           },
@@ -4832,7 +4842,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 140
+                "value": 136
               }
             ]
           },
@@ -4884,7 +4894,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 150
+                "value": 144
               }
             ]
           },
@@ -4896,7 +4906,31 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kind"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 68
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Resource"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 156
               }
             ]
           }
@@ -4933,8 +4967,8 @@
           "gridPos": {
             "x": 0,
             "y": 110,
-            "w": 12,
-            "h": 6
+            "w": 24,
+            "h": 5
           },
           "targets": [
             {
@@ -4986,8 +5020,7 @@
                   "gvk": "Kind (group/version, Kind)",
                   "Value #A": "Total",
                   "Value #B": "Not Ready",
-                  "Value #C": "Not Synced",
-                  "env": "Argo CD cluster"
+                  "Value #C": "Not Synced"
                 },
                 "indexByName": {
                   "gvk": 0,
@@ -5032,12 +5065,12 @@
                     "value": "left"
                   },
                   {
-                    "id": "custom.width",
-                    "value": 80
-                  },
-                  {
                     "id": "decimals",
                     "value": 0
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 68
                   }
                 ]
               },
@@ -5085,7 +5118,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 110
+                    "value": 104
                   }
                 ]
               },
@@ -5133,7 +5166,19 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 110
+                    "value": 114
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Kind (group/version, Kind)"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 370
                   }
                 ]
               }
@@ -5152,15 +5197,15 @@
           "id": 712,
           "type": "table",
           "title": "Crossplane resources per application",
-          "description": "Each Argo CD application that manages Crossplane resources: how many, and how many are not Ready or not Synced. Needs the crossplane:mr_condition recording rule. Filtered by Application.",
+          "description": "Each Argo CD application that manages Crossplane resources: how many, and how many are not Ready or not Synced. Needs the crossplane:mr_condition recording rule. Filtered by Argo CD cluster and Application.",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
           "gridPos": {
-            "x": 12,
-            "y": 110,
-            "w": 12,
+            "x": 0,
+            "y": 115,
+            "w": 24,
             "h": 6
           },
           "targets": [
@@ -5169,7 +5214,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "count by ($cluster_label, app) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
+              "expr": "count by ($cluster_label, app) (crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Ready\", app=~\"$app\"})",
               "refId": "A",
               "range": false,
               "instant": true,
@@ -5180,7 +5225,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
+              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Ready\", app=~\"$app\"})",
               "refId": "B",
               "range": false,
               "instant": true,
@@ -5191,7 +5236,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{type=\"Synced\", app=~\"$app\"})",
+              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Synced\", app=~\"$app\"})",
               "refId": "C",
               "range": false,
               "instant": true,
@@ -5252,18 +5297,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Argo CD cluster"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 110
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Resources"
                 },
                 "properties": [
@@ -5272,12 +5305,12 @@
                     "value": "left"
                   },
                   {
-                    "id": "custom.width",
-                    "value": 90
-                  },
-                  {
                     "id": "decimals",
                     "value": 0
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 106
                   }
                 ]
               },
@@ -5325,7 +5358,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 90
+                    "value": 104
                   }
                 ]
               },
@@ -5373,7 +5406,31 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 95
+                    "value": 114
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 140
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Application"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 224
                   }
                 ]
               }
@@ -5397,7 +5454,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 116,
+            "y": 121,
             "w": 24,
             "h": 9
           },
@@ -5407,7 +5464,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
+              "expr": "max by ($cluster_label, app, customresource_group, customresource_kind, name) (crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Ready\", app=~\"$app\"})",
               "refId": "A",
               "range": false,
               "instant": true,
@@ -5418,7 +5475,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Synced\", app=~\"$app\"})",
+              "expr": "max by ($cluster_label, app, customresource_group, customresource_kind, name) (crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Synced\", app=~\"$app\"})",
               "refId": "B",
               "range": false,
               "instant": true,
@@ -5434,7 +5491,8 @@
               "id": "organize",
               "options": {
                 "excludeByName": {
-                  "Time": true
+                  "Time": true,
+                  "customresource_group": true
                 },
                 "indexByName": {
                   "app": 1,
@@ -5480,42 +5538,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Argo CD cluster"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 110
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Application"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 200
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Kind"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 90
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Ready"
                 },
                 "properties": [
@@ -5551,7 +5573,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 90
+                    "value": 76
                   }
                 ]
               },
@@ -5593,7 +5615,55 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 90
+                    "value": 86
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 140
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Application"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 224
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Kind"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 68
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 176
                   }
                 ]
               }
@@ -5606,7 +5676,7 @@
               "show": false
             }
           },
-          "description": "Every managed resource with its Ready and Synced state, not Ready first. Needs the crossplane:mr_condition recording rule. Filtered by Application."
+          "description": "Every managed resource with its Ready and Synced state, not Ready first. Needs the crossplane:mr_condition recording rule. Filtered by Argo CD cluster and Application."
         },
         {
           "id": 714,
@@ -5618,7 +5688,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 125,
+            "y": 130,
             "w": 24,
             "h": 8
           },
@@ -5628,12 +5698,12 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{type=\"Ready\", app=~\"$app\"}) > 0",
+              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{$cluster_label=~\"$src\", type=\"Ready\", app=~\"$app\"}) > 0",
               "refId": "A",
               "range": true,
               "instant": false,
               "format": "time_series",
-              "legendFormat": "{{app}}"
+              "legendFormat": "{{app}} ({{$cluster_label}})"
             }
           ],
           "fieldConfig": {
@@ -5657,7 +5727,7 @@
               "sort": "desc"
             }
           },
-          "description": "How many resources each application had not Ready over the time range. Needs the crossplane:mr_condition recording rule. Filtered by Application."
+          "description": "How many resources each application had not Ready over the time range. Needs the crossplane:mr_condition recording rule. Filtered by Application. Filtered by Argo CD cluster."
         }
       ]
     },
@@ -5678,7 +5748,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 97,
+            "y": 111,
             "w": 24,
             "h": 10
           },
@@ -5689,7 +5759,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "label_replace((max by (namespace, name, $cluster_label, project, env, dest_namespace, dest_server, autosync_enabled, operation, repo, sync_status, health_status) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=~\"Degraded|Missing\"} * 3 or (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}) * 2 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"false\"} * 1 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} * 0) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{namespace=~\"$namespace\"}, \"dest_server\", \"$1\", \"server\", \"(.*)\"), \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, name) label_replace(max by (namespace, name, $cluster_label, project, env, dest_namespace, dest_server, autosync_enabled, operation, repo, sync_status, health_status) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=~\"Degraded|Missing\"} * 3 or (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}) * 2 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"false\"} * 1 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} * 0), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\")), \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
+              "expr": "label_replace((max by (namespace, name, $cluster_label, project, dest_namespace, dest_server, autosync_enabled, operation, repo, sync_status, health_status) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=~\"Degraded|Missing\"} * 3 or (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}) * 2 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"false\"} * 1 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} * 0) * on($cluster_label, namespace, dest_server) group_left(managed_cluster) max by ($cluster_label, namespace, dest_server, managed_cluster) (label_replace(label_replace(argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}, \"dest_server\", \"$1\", \"server\", \"(.*)\"), \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, name) label_replace(max by (namespace, name, $cluster_label, project, dest_namespace, dest_server, autosync_enabled, operation, repo, sync_status, health_status) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=~\"Degraded|Missing\"} * 3 or (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}) * 2 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"false\"} * 1 or argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} * 0), \"managed_cluster\", \"$1\", \"dest_server\", \"https?://([^:/]+).*\")), \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
               "instant": true,
               "range": false,
               "format": "table"
@@ -5775,7 +5845,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 200
+                    "value": 214
                   }
                 ]
               },
@@ -5833,7 +5903,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 120
+                    "value": 110
                   }
                 ]
               },
@@ -5876,7 +5946,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 115
+                    "value": 104
                   }
                 ]
               },
@@ -5922,7 +5992,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 105
+                    "value": 102
                   }
                 ]
               },
@@ -5959,19 +6029,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 100
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Project"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 85
+                    "value": 104
                   }
                 ]
               },
@@ -5997,19 +6055,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 145
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Argo CD cluster"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 135
+                    "value": 156
                   }
                 ]
               },
@@ -6020,10 +6066,6 @@
                 },
                 "properties": [
                   {
-                    "id": "custom.width",
-                    "value": 140
-                  },
-                  {
                     "id": "links",
                     "value": [
                       {
@@ -6032,6 +6074,10 @@
                         "targetBlank": true
                       }
                     ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 136
                   }
                 ]
               },
@@ -6044,6 +6090,30 @@
                   {
                     "id": "custom.hidden",
                     "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 140
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Project"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 88
                   }
                 ]
               }
@@ -6061,14 +6131,14 @@
           "id": 108,
           "type": "table",
           "title": "Sync runs per app, latest failure first",
-          "description": "One row per selected app. Latest sync: result of the most recent sync run. Times are accurate to about 2 minutes. Sync runs count sync operations in the selected range, dry runs excluded; the bar compares apps. Click an app name to filter the dashboard to it.",
+          "description": "One row per selected app. Latest sync: result of the most recent sync run. Times are accurate to about 2 minutes. Sync runs count sync operations in the selected range, dry runs excluded. Click an app name to filter the dashboard to it.",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds}"
           },
           "gridPos": {
             "x": 0,
-            "y": 107,
+            "y": 121,
             "w": 24,
             "h": 9
           },
@@ -6209,6 +6279,10 @@
                         "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
                       }
                     ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 224
                   }
                 ]
               },
@@ -6245,12 +6319,12 @@
                     }
                   },
                   {
-                    "id": "custom.width",
-                    "value": 130
-                  },
-                  {
                     "id": "custom.align",
                     "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 112
                   }
                 ]
               },
@@ -6265,12 +6339,12 @@
                     "value": "dateTimeFromNow"
                   },
                   {
-                    "id": "custom.width",
-                    "value": 140
-                  },
-                  {
                     "id": "custom.align",
                     "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 132
                   }
                 ]
               },
@@ -6285,12 +6359,12 @@
                     "value": "dateTimeFromNow"
                   },
                   {
-                    "id": "custom.width",
-                    "value": 140
-                  },
-                  {
                     "id": "custom.align",
                     "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 132
                   }
                 ]
               },
@@ -6334,7 +6408,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 140
+                    "value": 144
                   }
                 ]
               },
@@ -6350,7 +6424,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 110
+                    "value": 102
                   }
                 ]
               },
@@ -6362,7 +6436,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 120
+                    "value": 140
                   }
                 ]
               }
@@ -6387,7 +6461,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 116,
+            "y": 130,
             "w": 6,
             "h": 14
           },
@@ -6522,7 +6596,7 @@
           },
           "gridPos": {
             "x": 6,
-            "y": 116,
+            "y": 130,
             "w": 18,
             "h": 14
           },
@@ -6569,7 +6643,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 260
+                    "value": 224
                   }
                 ]
               },
@@ -6633,7 +6707,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 120
+                    "value": 140
                   }
                 ]
               }
@@ -6690,7 +6764,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 130,
+            "y": 144,
             "w": 24,
             "h": 10
           },
@@ -6787,7 +6861,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 150
+                    "value": 132
                   }
                 ]
               },
@@ -6840,7 +6914,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 110
+                    "value": 106
                   }
                 ]
               },
@@ -6863,19 +6937,24 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Application"
-                },
-                "properties": []
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Argo CD cluster"
                 },
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 120
+                    "value": 140
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Application"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 224
                   }
                 ]
               }
@@ -6905,8 +6984,8 @@
                 "uid": "${ds}"
               },
               "refId": "A",
-              "expr": "max by (managed_cluster) (max by ($cluster_label, namespace, server) (argocd_cluster_api_resource_objects{namespace=~\"$namespace\", server=~\"$dest_cluster\"}) * on($cluster_label, namespace, server) group_left(managed_cluster) max by ($cluster_label, namespace, server, managed_cluster) (label_replace(argocd_cluster_info{namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, server) label_replace(max by ($cluster_label, namespace, server) (argocd_cluster_api_resource_objects{namespace=~\"$namespace\", server=~\"$dest_cluster\"}), \"managed_cluster\", \"$1\", \"server\", \"https?://([^:/]+).*\"))",
-              "legendFormat": "{{managed_cluster}}"
+              "expr": "max by ($cluster_label, managed_cluster) (max by ($cluster_label, namespace, server) (argocd_cluster_api_resource_objects{$cluster_label=~\"$src\", namespace=~\"$namespace\", server=~\"$dest_cluster\"}) * on($cluster_label, namespace, server) group_left(managed_cluster) max by ($cluster_label, namespace, server, managed_cluster) (label_replace(argocd_cluster_info{$cluster_label=~\"$src\", namespace=~\"$namespace\"}, \"managed_cluster\", \"$1\", \"name\", \"(.*)\")) or on($cluster_label, namespace, server) label_replace(max by ($cluster_label, namespace, server) (argocd_cluster_api_resource_objects{$cluster_label=~\"$src\", namespace=~\"$namespace\", server=~\"$dest_cluster\"}), \"managed_cluster\", \"$1\", \"server\", \"https?://([^:/]+).*\"))",
+              "legendFormat": "{{managed_cluster}} ({{$cluster_label}})"
             }
           ],
           "fieldConfig": {
@@ -7020,7 +7099,7 @@
           "transformations": [],
           "gridPos": {
             "x": 0,
-            "y": 140,
+            "y": 154,
             "w": 24,
             "h": 8
           }
