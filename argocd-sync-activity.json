@@ -4275,7 +4275,7 @@
       "id": 702,
       "type": "stat",
       "title": "Not Ready",
-      "description": "Managed resources whose Ready condition is not True: the cloud or cluster resource does not exist yet or is broken. The list on the right says which and why. Not filtered by the selections above.",
+      "description": "Managed resources whose Ready condition is not True: the cloud or cluster resource does not exist yet or is broken. The list on the right says which and why. The number after the slash is all Crossplane resources; the area behind shows how the count changed over the time range, from 0 to that total. Not filtered by the selections above.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -4294,8 +4294,32 @@
           },
           "refId": "A",
           "expr": "(sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) - sum (sum by ($cluster_label) (crossplane_managed_resource_ready))) or vector(0)",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "label_replace(count_values(\"whole\", sum (sum by ($cluster_label) (crossplane_managed_resource_exists))), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table",
+          "legendFormat": "unit"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum (sum by ($cluster_label) (crossplane_managed_resource_exists))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "total"
         }
       ],
       "fieldConfig": {
@@ -4328,7 +4352,8 @@
                 }
               }
             }
-          ]
+          ],
+          "min": 0
         },
         "overrides": []
       },
@@ -4341,18 +4366,60 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
         "wideLayout": true
-      }
+      },
+      "transformations": [
+        {
+          "id": "configFromData",
+          "options": {
+            "configRefId": "C",
+            "mappings": [
+              {
+                "fieldName": "total",
+                "handlerKey": "max"
+              }
+            ],
+            "applyTo": {
+              "id": "byFrameRefID",
+              "options": "A"
+            }
+          }
+        },
+        {
+          "id": "configFromData",
+          "options": {
+            "configRefId": "B",
+            "mappings": [
+              {
+                "fieldName": "unit",
+                "handlerKey": "unit"
+              },
+              {
+                "fieldName": "whole",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "Value",
+                "handlerKey": "__ignore"
+              }
+            ],
+            "applyTo": {
+              "id": "byFrameRefID",
+              "options": "A"
+            }
+          }
+        }
+      ]
     },
     {
       "id": 703,
       "type": "stat",
       "title": "Not Synced",
-      "description": "Managed resources whose Synced condition is not True: Crossplane could not apply the desired state (for example a bad spec or missing credentials). Not filtered by the selections above.",
+      "description": "Managed resources whose Synced condition is not True: Crossplane could not apply the desired state (for example a bad spec or missing credentials). The number after the slash is all Crossplane resources; the area behind shows how the count changed over the time range, from 0 to that total. Not filtered by the selections above.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -4371,8 +4438,32 @@
           },
           "refId": "A",
           "expr": "(sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) - sum (sum by ($cluster_label) (crossplane_managed_resource_synced))) or vector(0)",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "label_replace(count_values(\"whole\", sum (sum by ($cluster_label) (crossplane_managed_resource_exists))), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table",
+          "legendFormat": "unit"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum (sum by ($cluster_label) (crossplane_managed_resource_exists))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "total"
         }
       ],
       "fieldConfig": {
@@ -4405,7 +4496,8 @@
                 }
               }
             }
-          ]
+          ],
+          "min": 0
         },
         "overrides": []
       },
@@ -4418,12 +4510,54 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
         "wideLayout": true
-      }
+      },
+      "transformations": [
+        {
+          "id": "configFromData",
+          "options": {
+            "configRefId": "C",
+            "mappings": [
+              {
+                "fieldName": "total",
+                "handlerKey": "max"
+              }
+            ],
+            "applyTo": {
+              "id": "byFrameRefID",
+              "options": "A"
+            }
+          }
+        },
+        {
+          "id": "configFromData",
+          "options": {
+            "configRefId": "B",
+            "mappings": [
+              {
+                "fieldName": "unit",
+                "handlerKey": "unit"
+              },
+              {
+                "fieldName": "whole",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "Value",
+                "handlerKey": "__ignore"
+              }
+            ],
+            "applyTo": {
+              "id": "byFrameRefID",
+              "options": "A"
+            }
+          }
+        }
+      ]
     },
     {
       "id": 704,
