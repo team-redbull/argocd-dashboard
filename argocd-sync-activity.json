@@ -27,19 +27,19 @@
         "name": "cluster_label",
         "label": "Cluster label",
         "type": "textbox",
-        "query": "cluster",
+        "query": "env",
         "current": {
-          "text": "cluster",
-          "value": "cluster"
+          "text": "env",
+          "value": "env"
         },
         "options": [
           {
             "selected": true,
-            "text": "cluster",
-            "value": "cluster"
+            "text": "env",
+            "value": "env"
           }
         ],
-        "description": "Name of the Prometheus label that says which hub cluster an Argo CD runs on. Change it if yours is not called 'cluster'.",
+        "description": "Name of the Prometheus label that says which cluster a metric comes from. Change it if yours is not called 'env'.",
         "hide": 0
       },
       {
@@ -254,7 +254,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "label_replace(count_values(\"whole\", count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
+          "expr": "label_replace(count_values(\"whole\", sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
           "instant": true,
           "range": false,
           "format": "table",
@@ -505,7 +505,7 @@
           "legendFormat": "Synced",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\"})) or vector(0)"
         },
         {
           "datasource": {
@@ -516,7 +516,7 @@
           "legendFormat": "OutOfSync",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"OutOfSync\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"OutOfSync\"})) or vector(0)"
         },
         {
           "datasource": {
@@ -527,7 +527,7 @@
           "legendFormat": "Unknown",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Unknown\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Unknown\"})) or vector(0)"
         }
       ],
       "fieldConfig": {
@@ -644,7 +644,7 @@
           "legendFormat": "Healthy",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Healthy\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Healthy\"})) or vector(0)"
         },
         {
           "datasource": {
@@ -655,7 +655,7 @@
           "legendFormat": "Progressing",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Progressing\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Progressing\"})) or vector(0)"
         },
         {
           "datasource": {
@@ -666,7 +666,7 @@
           "legendFormat": "Missing",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Missing\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Missing\"})) or vector(0)"
         },
         {
           "datasource": {
@@ -677,7 +677,7 @@
           "legendFormat": "Degraded",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Degraded\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Degraded\"})) or vector(0)"
         },
         {
           "datasource": {
@@ -688,7 +688,7 @@
           "legendFormat": "Suspended",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Suspended\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Suspended\"})) or vector(0)"
         },
         {
           "datasource": {
@@ -699,7 +699,7 @@
           "legendFormat": "Unknown",
           "instant": true,
           "range": false,
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Unknown\"}) or vector(0)"
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status=\"Unknown\"})) or vector(0)"
         }
       ],
       "fieldConfig": {
@@ -858,7 +858,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"true\"}) or vector(0)",
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled=\"true\"})) or vector(0)",
           "legendFormat": "Enabled",
           "instant": true,
           "range": false
@@ -869,7 +869,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled!=\"true\"}) or vector(0)",
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", autosync_enabled!=\"true\"})) or vector(0)",
           "legendFormat": "Disabled",
           "instant": true,
           "range": false
@@ -1009,12 +1009,10 @@
               "Time": true,
               "Value": true,
               "dest_server": true,
-              "env": true,
               "dest_namespace": true,
               "namespace": true
             },
             "indexByName": {
-              "cluster": 0,
               "project": 1,
               "name": 2,
               "sync_status": 3,
@@ -1023,7 +1021,8 @@
               "managed_cluster": 6,
               "autosync_enabled": 7,
               "repo_short": 8,
-              "repo": 9
+              "repo": 9,
+              "env": 0
             },
             "renameByName": {
               "name": "Application",
@@ -1031,13 +1030,12 @@
               "sync_status": "Sync",
               "operation": "Operation",
               "project": "Project",
-              "env": "Env",
               "dest_namespace": "Dest. namespace",
               "managed_cluster": "Managed cluster",
-              "cluster": "Argo CD cluster",
               "namespace": "Argo CD instance",
               "autosync_enabled": "Auto-sync",
-              "repo_short": "Repo"
+              "repo_short": "Repo",
+              "env": "Argo CD cluster"
             }
           }
         }
@@ -1660,7 +1658,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}) * 0",
+          "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1671,7 +1669,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}) * 0",
+          "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1971,7 +1969,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "count by (sync_status) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status!=\"Synced\"})",
+          "expr": "sum by (sync_status) (count by ($cluster_label, sync_status) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status!=\"Synced\"}))",
           "legendFormat": "{{sync_status}}"
         }
       ],
@@ -2067,7 +2065,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "count by (health_status) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status!=\"Healthy\"})",
+          "expr": "sum by (health_status) (count by ($cluster_label, health_status) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", health_status!=\"Healthy\"}))",
           "legendFormat": "{{health_status}}"
         }
       ],
@@ -2360,7 +2358,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "count by (project) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"OutOfSync\"})",
+          "expr": "sum by (project) (count by ($cluster_label, project) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"OutOfSync\"}))",
           "legendFormat": "{{project}}"
         }
       ],
@@ -2622,7 +2620,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by (server, name, k8s_version) (argocd_cluster_info{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
+          "expr": "max by (server, name, k8s_version) (max by ($cluster_label, server, name, k8s_version) (argocd_cluster_info{namespace=~\"$namespace\", server=~\"$dest_cluster\"}))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2634,7 +2632,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "min by (server) (argocd_cluster_connection_status{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
+          "expr": "min by (server) (min by ($cluster_label, server) (argocd_cluster_connection_status{namespace=~\"$namespace\", server=~\"$dest_cluster\"}))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2646,7 +2644,7 @@
             "uid": "${ds}"
           },
           "refId": "C",
-          "expr": "count by (server) (label_replace(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}, \"server\", \"$1\", \"dest_server\", \"(.*)\"))",
+          "expr": "sum by (server) (count by ($cluster_label, server) (label_replace(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}, \"server\", \"$1\", \"dest_server\", \"(.*)\")))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2658,7 +2656,7 @@
             "uid": "${ds}"
           },
           "refId": "D",
-          "expr": "max by (server) (argocd_cluster_cache_age_seconds{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
+          "expr": "max by (server) (max by ($cluster_label, server) (argocd_cluster_cache_age_seconds{namespace=~\"$namespace\", server=~\"$dest_cluster\"}))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2670,7 +2668,7 @@
             "uid": "${ds}"
           },
           "refId": "E",
-          "expr": "max by (server) (argocd_cluster_api_resource_objects{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
+          "expr": "max by (server) (max by ($cluster_label, server) (argocd_cluster_api_resource_objects{namespace=~\"$namespace\", server=~\"$dest_cluster\"}))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3269,7 +3267,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m]))))",
           "legendFormat": "",
           "format": "time_series",
           "instant": false,
@@ -3344,7 +3342,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max(workqueue_depth{namespace=~\"$namespace\", name=\"app_reconciliation_queue\"})",
+          "expr": "max (max by ($cluster_label) (workqueue_depth{namespace=~\"$namespace\", name=\"app_reconciliation_queue\"}))",
           "legendFormat": "",
           "format": "time_series",
           "instant": false,
@@ -3419,7 +3417,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum(rate(argocd_git_fetch_fail_total{namespace=~\"$namespace\"}[5m])) * 60 or vector(0)",
+          "expr": "sum (sum by ($cluster_label) (rate(argocd_git_fetch_fail_total{namespace=~\"$namespace\"}[5m]))) * 60 or vector(0)",
           "legendFormat": "",
           "format": "time_series",
           "instant": false,
@@ -3490,7 +3488,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum(rate(argocd_app_k8s_request_total{namespace=~\"$namespace\", response_code!~\"2..\"}[5m])) * 60 or vector(0)",
+          "expr": "sum (sum by ($cluster_label) (rate(argocd_app_k8s_request_total{namespace=~\"$namespace\", response_code!~\"2..\"}[5m]))) * 60 or vector(0)",
           "legendFormat": "",
           "format": "time_series",
           "instant": false,
@@ -3565,7 +3563,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m]))))",
           "legendFormat": "p50",
           "format": "time_series",
           "instant": false,
@@ -3577,7 +3575,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (sum by ($cluster_label, le) (rate(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[5m]))))",
           "legendFormat": "p95",
           "format": "time_series",
           "instant": false,
@@ -3689,7 +3687,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by (name) (workqueue_depth{namespace=~\"$namespace\"})",
+          "expr": "max by (name) (max by ($cluster_label, name) (workqueue_depth{namespace=~\"$namespace\"}))",
           "legendFormat": "{{name}}",
           "format": "time_series",
           "instant": false,
@@ -3791,7 +3789,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "label_replace(sum by (repo) (argocd_repo_pending_request_total{namespace=~\"$namespace\"}), \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
+          "expr": "label_replace(sum by (repo) (sum by ($cluster_label, repo) (argocd_repo_pending_request_total{namespace=~\"$namespace\"})), \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
           "legendFormat": "{{repo_short}}",
           "format": "time_series",
           "instant": false,
@@ -3893,7 +3891,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, request_type) (rate(argocd_git_request_duration_seconds_bucket{namespace=~\"$namespace\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, request_type) (sum by ($cluster_label, le, request_type) (rate(argocd_git_request_duration_seconds_bucket{namespace=~\"$namespace\"}[5m]))))",
           "legendFormat": "{{request_type}}",
           "format": "time_series",
           "instant": false,
@@ -3995,7 +3993,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum by (request_type) (rate(argocd_git_request_total{namespace=~\"$namespace\"}[5m])) * 60",
+          "expr": "sum by (request_type) (sum by ($cluster_label, request_type) (rate(argocd_git_request_total{namespace=~\"$namespace\"}[5m]))) * 60",
           "legendFormat": "{{request_type}}"
         }
       ],
@@ -4090,7 +4088,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "label_replace(sum by (repo) (rate(argocd_git_fetch_fail_total{namespace=~\"$namespace\"}[5m])) * 60, \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
+          "expr": "label_replace(sum by (repo) (sum by ($cluster_label, repo) (rate(argocd_git_fetch_fail_total{namespace=~\"$namespace\"}[5m]))) * 60, \"repo_short\", \"$1\", \"repo\", \"https?://[^/]+/(.+?)(\\\\.git)?\")",
           "legendFormat": "{{repo_short}}",
           "format": "time_series",
           "instant": false,
@@ -4204,7 +4202,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sum(crossplane_managed_resource_exists)",
+          "expr": "sum (sum by ($cluster_label) (crossplane_managed_resource_exists))",
           "instant": true,
           "range": false
         }
@@ -4266,7 +4264,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "(sum(crossplane_managed_resource_exists) - sum(crossplane_managed_resource_ready)) or vector(0)",
+          "expr": "(sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) - sum (sum by ($cluster_label) (crossplane_managed_resource_ready))) or vector(0)",
           "instant": true,
           "range": false
         }
@@ -4343,7 +4341,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "(sum(crossplane_managed_resource_exists) - sum(crossplane_managed_resource_synced)) or vector(0)",
+          "expr": "(sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) - sum (sum by ($cluster_label) (crossplane_managed_resource_synced))) or vector(0)",
           "instant": true,
           "range": false
         }
@@ -4420,7 +4418,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by (app, customresource_kind, name) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
+          "expr": "max by (app, customresource_kind, name) (max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"}))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4431,7 +4429,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "max by (app, customresource_kind, name) (crossplane:mr_condition{type=\"Synced\", app=~\"$app\"})",
+          "expr": "max by (app, customresource_kind, name) (max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Synced\", app=~\"$app\"}))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4752,12 +4750,10 @@
                   "Time": true,
                   "Value": true,
                   "dest_server": true,
-                  "env": true,
                   "dest_namespace": true,
                   "namespace": true
                 },
                 "indexByName": {
-                  "cluster": 0,
                   "project": 1,
                   "name": 2,
                   "sync_status": 3,
@@ -4766,7 +4762,8 @@
                   "managed_cluster": 6,
                   "autosync_enabled": 7,
                   "repo_short": 8,
-                  "repo": 9
+                  "repo": 9,
+                  "env": 0
                 },
                 "renameByName": {
                   "name": "Application",
@@ -4774,13 +4771,12 @@
                   "sync_status": "Sync",
                   "operation": "Operation",
                   "project": "Project",
-                  "env": "Env",
                   "dest_namespace": "Dest. namespace",
                   "managed_cluster": "Managed cluster",
-                  "cluster": "Argo CD cluster",
                   "namespace": "Argo CD instance",
                   "autosync_enabled": "Auto-sync",
-                  "repo_short": "Repo"
+                  "repo_short": "Repo",
+                  "env": "Argo CD cluster"
                 }
               }
             }
@@ -5119,7 +5115,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}) * 0",
+              "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
               "instant": true,
               "range": false,
               "format": "table"
@@ -5130,7 +5126,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}) * 0",
+              "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
               "instant": true,
               "range": false,
               "format": "table"
@@ -5436,7 +5432,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})",
+              "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))",
               "instant": true,
               "range": false,
               "format": "time_series",
@@ -5448,7 +5444,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "label_replace(count_values(\"whole\", count(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
+              "expr": "label_replace(count_values(\"whole\", sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
               "instant": true,
               "range": false,
               "format": "table",
