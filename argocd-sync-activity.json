@@ -1396,7 +1396,7 @@
       "id": 511,
       "type": "stat",
       "title": "App conditions",
-      "description": "Apps with at least one Argo CD condition (an app with two errors counts once). Errors (SyncError, ComparisonError, InvalidSpecError...) block syncing; warnings (OrphanedResourceWarning...) don't.",
+      "description": "Apps with at least one Argo CD condition (an app with two errors counts once). Errors (SyncError, ComparisonError, InvalidSpecError...) block syncing; warnings (OrphanedResourceWarning...) don't. Argo CD only exports argocd_app_condition for apps that have a condition, so an empty panel means no conditions, or that your monitoring drops the metric. Check with count(argocd_app_condition) in Explore over 7 days; if it is empty while apps have conditions in the Argo CD UI, see the README section on the monitoring keep list.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -1520,7 +1520,7 @@
       "id": 512,
       "type": "table",
       "title": "App conditions, errors first",
-      "description": "Each app's current Argo CD condition. Click an app to filter the dashboard to it.",
+      "description": "Each app's current Argo CD condition. Click an app to filter the dashboard to it. Argo CD only exports argocd_app_condition for apps that have a condition, so an empty panel means no conditions, or that your monitoring drops the metric. Check with count(argocd_app_condition) in Explore over 7 days; if it is empty while apps have conditions in the Argo CD UI, see the README section on the monitoring keep list.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -1584,7 +1584,7 @@
             },
             "filterable": true
           },
-          "noValue": "✓ No app conditions"
+          "noValue": "No app conditions reported. If the Argo CD UI shows some, argocd_app_condition is not reaching Prometheus (see README)."
         },
         "overrides": [
           {

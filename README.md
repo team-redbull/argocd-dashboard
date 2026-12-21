@@ -199,12 +199,39 @@ The Argo CD instance column is hidden (`custom.hidden`) rather than removed, so 
 
 **10.8 README** corrected: the filter note (only 712/713 follow it), sections 6, 7 and 9, and Rule A.
 
+### 11. "No app conditions" could be a dropped metric (panels 511, 512)
+
+Argo CD exports `argocd_app_condition` only for apps that currently have a condition, so an empty result can't tell "no conditions" apart from "the metric is dropped on the way to Prometheus". Table 512 used to say "✓ No app conditions" in that case. It now says "No app conditions reported. If the Argo CD UI shows some, argocd_app_condition is not reaching Prometheus (see README)", and the descriptions of 511 and 512 explain how to check. Text only; no query changed. The real fix is in the next to-do.
+
 ### Earlier changes (already in git history)
 
 - **215588f:** fixed 42 queries in 25 panels for promxy (Rule A), and defaulted the cluster label to `env`.
 - **f33fedd:** the "Not Synced & Healthy" tile shows `x / total` with a sparkline scaled from 0 to the live total. Query B builds the unit suffix and query C is the max, both applied through a *Config from query results* transform.
 - **9c901f9:** the Crossplane Not Ready / Not Synced tiles use the same `x / total` pattern.
 - **9515f24:** added Rule B to 30 queries in 11 panels, and folded the separate Crossplane dashboard into this one as the collapsed "Crossplane details" row.
+
+## To do: monitoring keep list (outside this dashboard)
+
+A live investigation (2026-12-21) found two gaps that no dashboard edit can fix. Both are in the monitoring config that remote-writes each cluster's metrics; dry-run any change there first.
+
+**1. A cluster is missing from the "Argo CD cluster" filter.** The filter is `label_values(argocd_app_info, $cluster_label)`. One cluster's Argo CD targets are up (`up == 1` for application-controller, repo-server and server), but none of its `argocd_*` series arrive: its keep list doesn't name them, while the working clusters' keep lists do. Version isn't the cause.
+
+**2. App conditions (511, 512) are empty everywhere.** `argocd_app_condition` is on no cluster's keep list.
+
+**Fix:** make every cluster's keep list include exactly what this dashboard reads. This is every `argocd_*` name the dashboard uses (checked against the JSON), with `argocd_app_condition` added:
+
+```
+argocd_app_info|argocd_app_sync_total|argocd_app_reconcile_bucket|argocd_app_k8s_request_total|argocd_app_condition|argocd_cluster_info|argocd_cluster_connection_status|argocd_cluster_cache_age_seconds|argocd_cluster_api_resource_objects|argocd_git_request_total|argocd_git_request_duration_seconds_bucket|argocd_git_fetch_fail_total|argocd_repo_pending_request_total
+```
+
+The dashboard also reads `workqueue_depth` (panel 207) and `crossplane_managed_resource_exists|crossplane_managed_resource_ready|crossplane_managed_resource_synced` (Crossplane tiles and tables). These already arrive from the investigated clusters; keep them on any new list.
+
+**Check, before and after** (in Explore, against the dashboard's datasource):
+
+- Clusters with Argo CD targets but no app inventory; it should be empty after the fix. Put your Argo CD namespaces in the regex:
+  `group by (env) (up{namespace=~"openshift-gitops|<other Argo CD namespaces>"} == 1) unless group by (env) (argocd_app_info)`
+- Conditions arrive: `count by (env) (argocd_app_condition)` should be non-empty wherever the Argo CD UI shows an app with a condition.
+- One cluster can run several Argo CD instances and controller replicas. The dashboard already keys every app on cluster + namespace + name, so duplicates per replica don't double-count.
 
 ## To do: clicking an app opens it in Argo CD
 
