@@ -225,7 +225,7 @@
       "id": 101,
       "type": "stat",
       "title": "Not Synced & Healthy",
-      "description": "How many of the selected apps are OutOfSync/Unknown, or not Healthy (Degraded, Missing, Progressing, Suspended, Unknown), out of all selected apps (the number after the slash). The rest are Synced and Healthy. Green None when every app is fine, red from 1. The line behind the number shows how it changed over the time range. The table in Problems lists them.",
+      "description": "How many of the selected apps are OutOfSync/Unknown, or not Healthy (Degraded, Missing, Progressing, Suspended, Unknown), out of all selected apps (the number after the slash). The rest are Synced and Healthy. Green None when every app is fine, red from 1. The area behind the number shows how it changed over the time range, on a scale from 0 to all selected apps, so a full tile would mean every app has a problem. The table in Problems lists them.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -259,6 +259,18 @@
           "range": false,
           "format": "table",
           "legendFormat": "unit"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum (count by ($cluster_label) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "total"
         }
       ],
       "fieldConfig": {
@@ -291,7 +303,8 @@
                 }
               }
             }
-          ]
+          ],
+          "min": 0
         },
         "overrides": []
       },
@@ -311,6 +324,22 @@
         "wideLayout": true
       },
       "transformations": [
+        {
+          "id": "configFromData",
+          "options": {
+            "configRefId": "C",
+            "mappings": [
+              {
+                "fieldName": "total",
+                "handlerKey": "max"
+              }
+            ],
+            "applyTo": {
+              "id": "byFrameRefID",
+              "options": "A"
+            }
+          }
+        },
         {
           "id": "configFromData",
           "options": {
