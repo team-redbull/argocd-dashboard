@@ -214,7 +214,17 @@ Argo CD exports `argocd_app_condition` only for apps that currently have a condi
 
 A live investigation (2026-12-21) found two gaps that no dashboard edit can fix. Both are in the monitoring config that remote-writes each cluster's metrics; dry-run any change there first.
 
-**1. A cluster is missing from the "Argo CD cluster" filter.** The filter is `label_values(argocd_app_info, $cluster_label)`. One cluster's Argo CD targets are up (`up == 1` for application-controller, repo-server and server), but none of its `argocd_*` series arrive: its keep list doesn't name them, while the working clusters' keep lists do. Version isn't the cause.
+**1. Clusters are missing from the "Argo CD cluster" filter.** The filter is `label_values(argocd_app_info, $cluster_label)`, so a cluster appears only if at least one of its `argocd_app_info` series reaches the Prometheus this dashboard reads. Each cluster's monitoring config sends only the metric names on its keep list and drops the rest. The clusters that appear have the `argocd_*` names on that list; the missing ones don't, so their Argo CD data is dropped before it reaches Prometheus. Their Argo CD pods are scraped fine (`up == 1` for application-controller, repo-server and server). It isn't a dashboard problem or an Argo CD version problem: the data never arrives, so no query can show it. Once the names below are on a cluster's keep list, it appears in the filter and fills every panel with no dashboard change.
+
+To list the affected clusters, run this in Explore against the dashboard's datasource. It shows every cluster that sends metrics but no Argo CD app data; a cluster that doesn't run Argo CD at all belongs on it too and is fine:
+
+```
+group by (env) (up) unless group by (env) (argocd_app_info)
+```
+
+Caveat: for the cluster that was investigated, its API wasn't reachable, so the dropped keep list is the most likely cause, not a confirmed one. What was verified: its targets are up, and its `argocd_*` series never arrive, neither at the dashboard's datasource nor in that cluster's own metrics store.
+
+Not done on purpose: building the filter from `up` so these clusters appear anyway. Their panels would stay empty, so it wouldn't help.
 
 **2. App conditions (511, 512) are empty everywhere.** `argocd_app_condition` is on no cluster's keep list.
 
