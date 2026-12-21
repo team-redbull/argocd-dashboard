@@ -28,7 +28,12 @@ sum (count by ($cluster_label) (argocd_app_info))
 sum by (project) (count by ($cluster_label, project) (argocd_app_info))
 ```
 
-Use `sum` outside `count`/`sum` and `max` outside `max`. Expressions that contain `unless`/`and`/`or`, a binary operator, or an aggregation of an aggregation are evaluated by promxy itself and need no change.
+Use `sum` outside `count`/`sum` and `max` outside `max`. This applies to **every** aggregation over a selector, also when it sits inside a bigger expression: in `sum(x) - sum(y)` or `count(a unless b)`, promxy may still hand each aggregation to one Prometheus. So each side gets the per-cluster step:
+
+```promql
+sum (sum by ($cluster_label) (x)) - sum (sum by ($cluster_label) (y))
+sum (count by ($cluster_label) (a unless b))
+```
 
 This is what made the overview tile show impossible numbers like "800 / 702": the two halves came from different populations.
 
@@ -104,9 +109,9 @@ max by ($cluster_label, managed_cluster) (...)
 
 **Fix:** group by `($cluster_label, namespace, server)` in all five queries. The namespace column is hidden, like in the other tables.
 
-### 6. Crossplane resource identity ignored the API group (panels 704, 713)
+### 6. Crossplane resource identity ignored the API group (panels 712, 713)
 
-**Problem:** rows were keyed by kind and name only. Two providers can both have a kind called `Object`, and `max` would then hide a False status.
+**Problem:** the per-resource rows were keyed by kind and name only. Two providers can both have a kind called `Object`, and `max` would then hide a False status.
 
 **Fix:** add `customresource_group` to the grouping; the column is hidden.
 
@@ -114,7 +119,7 @@ max by ($cluster_label, managed_cluster) (...)
 
 ### 7. Crossplane trend legend didn't name the cluster (panel 714)
 
-The legend is now `{{app}} ({{$cluster_label}})`, so the same app name in two clusters is told apart.
+The legend names the cluster, so the same kind in two clusters is told apart. It is now `Not Ready · {{kind}} ({{$cluster_label}})` (see 10).
 
 ### 8. The Managed cluster list groups by server URL (variable `dest_cluster`)
 
@@ -124,9 +129,9 @@ The same server URL under two hubs (for example `https://kubernetes.default.svc`
 
 - **App conditions (511)** now counts apps, not condition series: an app with two errors counts once, as its description says.
   ```promql
-  count(count by ($cluster_label, namespace, name) (argocd_app_condition{...} and on ($cluster_label, namespace, name) argocd_app_info{...}))
+  sum (count by ($cluster_label) (count by ($cluster_label, namespace, name) (argocd_app_condition{...} and on ($cluster_label, namespace, name) argocd_app_info{...})))
   ```
-- **The Crossplane lists (704, 712, 713, 714)** now follow the Argo CD cluster filter too. The two tiles at the top of the section still count every resource. If your Crossplane metrics are scraped under a different `env` than the Argo CD hub, selecting one Argo CD cluster empties these lists. Select "All" in that case.
+- **The per-resource Crossplane tables (712, 713)** follow the Argo CD cluster filter. The tiles, the kinds list and the trend (701–704, 714) count every cluster and are not filtered. If your Crossplane metrics are scraped under a different `env` than the Argo CD hub, selecting one Argo CD cluster empties 712/713. Select "All" in that case.
 - Removed a column rename that never applied in "Crossplane resources per kind" (711): that table is grouped by kind only.
 - Corrected stale descriptions: the ad-hoc Filters, panel 108 (mentioned a bar it no longer has), 511, the Crossplane lists, and the row titles, which now name the filters they follow.
 - The panels inside the collapsed "Details" row now sit directly under it in the JSON (they had stale y positions).
@@ -145,7 +150,7 @@ The same server URL under two hubs (for example `https://kubernetes.default.svc`
 The real setup does not have `crossplane:mr_condition`, so every panel built on it was empty. The list's no-data text was "all Ready and Synced", so an empty result looked like good news.
 
 **Fix:**
-- **The list next to the tiles** ("Crossplane kinds with resources not Ready or not Synced") now reads the same provider metrics as the tiles. It has one row per cluster and kind with problems, so its rows add up to the tile numbers. Its "✓ Every Crossplane resource is Ready and Synced" message can now only appear when that is true.
+- **The list next to the tiles** ("Crossplane kinds with resources not Ready or not Synced") now reads the same provider metrics as the tiles. It has one row per cluster and kind with problems, so its rows add up to the tile numbers. (Its empty-state text was later made neutral, see 10.)
   ```promql
   # rows: kinds where something is not Ready or not Synced
   E  = sum by ($cluster_label, gvk) (crossplane_managed_resource_exists)
@@ -157,7 +162,42 @@ The real setup does not have `crossplane:mr_condition`, so every panel built on 
 - **"Crossplane resources per application" and "All Crossplane resources"** genuinely need per-resource data, so their titles now say "(needs crossplane:mr_condition)" and the tables show "No rows" without it. A table's no-data text can't be used for this message: Grafana squeezes it into one narrow column.
 - **To get per-resource detail** (which resource, which app, why), add kube-state-metrics custom-resource-state for the Crossplane managed resources plus the `crossplane:mr_condition` recording rule. Check with `count(crossplane:mr_condition)` in Explore.
 
-The tiles, the list and the trend are not filtered by the selections above (all clusters), so they always agree with each other. The two per-resource tables follow the Argo CD cluster and Application filters.
+The tiles, the list and the trend are not filtered by the selections above (all clusters) and use the same per-kind numbers, so the list adds up to the tiles. The two per-resource tables follow the Argo CD cluster and Application filters.
+
+### 10. Second review (after 843a7a5)
+
+**10.1 "All good" when there is no data (704, 714, 702, 703).** The kinds list and the trend had "✓ Every resource is Ready and Synced" as their no-data text, and the Not Ready / Not Synced tiles fell back to a green 0 (`or vector(0)`). So if a provider pod is down, a provider is too old to export these metrics, the time range has no data, or an ad-hoc filter matches nothing, everything looked healthy.
+- The tiles fall back to `sum(...) * 0` of the Crossplane total instead of `vector(0)`: 0 when the metrics exist, **No data** (grey) when they don't.
+- The list says "No kinds with problems. If the tiles say No data, the provider metrics are missing." The trend's text says the same.
+
+**10.2 Tiles and list could disagree in edge cases.** Not Ready / Not Synced are now computed per cluster and kind, the same way in the tiles, the list, the trend and the per-kind table:
+```promql
+E  = sum by ($cluster_label, gvk) (crossplane_managed_resource_exists)
+NR = clamp_min(E - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or E * 0), 0)
+NS = the same with _synced
+tile: sum (NR) or (sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) * 0)
+```
+`clamp_min` keeps a kind from going below 0 (ready > exists). `or E * 0` counts a kind whose `ready` series is missing as all not Ready, instead of dropping it from the list while the tile counts it.
+
+**10.3 Long Crossplane kind names were cut off (704, 711, 714).** Real `gvk` values are long (`networking.azure.upbound.io/v1beta1, Kind=PrivateDnsZoneVirtualNetworkLink`), so the useful part was cut. `label_replace` now splits them into **Kind** (`PrivateDnsZoneVirtualNetworkLink`) and **API group/version** (`networking.azure.upbound.io/v1beta1`) columns, and the trend legend uses the short kind.
+
+**10.4 Trend lines just ended when a kind recovered (714).** It used `NR > 0`, so a recovered kind and a provider that stopped reporting looked the same. Now it draws every kind that had a problem in the window, down to 0 when it recovers:
+```promql
+NR and on ($cluster_label, gvk) (max_over_time((NR)[$__range:$__interval]) > 0)
+```
+Not Ready is red (solid), Not Synced orange (dashed), in shades per kind, so the colour says what the problem is.
+
+**10.5 Controller work queues showed every operator's queues (207).** `workqueue_depth` with only the cluster and namespace filters (default All) also matched Crossplane providers, cert-manager and others. It is now limited to Argo CD's queues: `name=~"app_.*|project_.*"`.
+
+**10.6 Clicking an app filtered by name only (107, 512, 513, 6, 108, 7).** The link set only `var-app`, so `guestbook` on hub-east also showed hub-west's `guestbook`. The link now also sets the app's Argo CD cluster and instance:
+```
+var-app=${__value.raw}&var-src=${__data.fields["Argo CD cluster"]}&var-namespace=${__data.fields["Argo CD instance"]}
+```
+The Argo CD instance column is hidden (`custom.hidden`) rather than removed, so the link can read it.
+
+**10.7 Rule A on the remaining counts (101, 511, 3, 2).** `count(a unless b)`, `count(count by ...)`, `count(... > 0)` and `round(sum(...))` now have the per-cluster step inside, for example `sum (count by ($cluster_label) (a unless b))`. Same numbers on one Prometheus; correct totals if promxy pushes the aggregation down.
+
+**10.8 README** corrected: the filter note (only 712/713 follow it), sections 6, 7 and 9, and Rule A.
 
 ### Earlier changes (already in git history)
 
@@ -178,7 +218,7 @@ The tiles, the list and the trend are not filtered by the selections above (all 
 
 **Panels:** tables that are tall but narrow sit side by side, each sized so its fitted columns fit:
 - **Problems:** "Apps not Synced & Healthy" (16 units) next to the App conditions tile (8); then "App conditions" (10) next to "Apps with failed syncs" (14).
-- **Crossplane:** the tiles (6), the kinds-with-problems list (10) and the trend (8) in one line.
+- **Crossplane:** the tiles (5), the kinds-with-problems list (12) and the trend (7) in one line.
 - **Crossplane details:** "per kind" over "per application" on the left (12), "All Crossplane resources" on the right (12).
 - **Details:** "Sync runs per app, latest failure first" (13) next to "Sync runs per app and result" (11).
 - Wide tables stay full width: Registered clusters, All applications.
@@ -187,7 +227,7 @@ On narrower screens (for example 1280 px), the paired tables scroll sideways ins
 
 ## How changes are checked
 
-Every query change was run against Prometheus, old and new, at the same instant:
+Every query change was run against Prometheus, old and new, at the same instant (for the second review, 18 changed queries × 3 cluster selections: identical except where the fix meant to change the result):
 - Queries that only gained a filter return identical results with "All" selected.
 - Queries that gained `$cluster_label` in a grouping return the old values once summed (or maxed) back over the cluster label.
 - With one Argo CD cluster selected, the fixed panels return only that cluster's series.
@@ -197,4 +237,5 @@ They were also rendered in Grafana at 1920 px to check that every panel has data
 **Not verified against a real promxy.** The checks ran on a demo stack: two Argo CD hubs (`hub-east`, `hub-west`) with fake metrics, behind a single Prometheus. Before trusting the numbers in your setup, check that:
 
 - every metric the dashboard uses carries `env` (`argocd_app_info`, `argocd_app_condition`, `argocd_app_sync_total`, `argocd_cluster_*`, `argocd_app_k8s_request_total`, the controller and repo-server metrics, and the Crossplane metrics). A metric without it puts empty Argo CD cluster cells in the tables, and selecting one Argo CD cluster hides it;
-- `crossplane:mr_condition` exists, which needs the kube-state-metrics custom-resource config. The per-kind table uses the providers' own `crossplane_managed_resource_*` metrics instead.
+- `crossplane:mr_condition` exists, which needs the kube-state-metrics custom-resource config. Only "per application" and "All Crossplane resources" need it; everything else in the Crossplane section uses the providers' own `crossplane_managed_resource_*` metrics;
+- the trend's subquery (`max_over_time(...[$__range:$__interval])`) is fast enough through promxy over long time ranges.

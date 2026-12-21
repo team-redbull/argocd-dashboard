@@ -243,7 +243,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "count((argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"})) or vector(0)",
+          "expr": "sum (count by ($cluster_label) ((argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"} unless argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\", sync_status=\"Synced\", health_status=\"Healthy\"}))) or vector(0)",
           "instant": false,
           "range": true,
           "format": "time_series"
@@ -388,7 +388,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) or vector(0)",
+          "expr": "round(sum(sum by ($cluster_label) ((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))) or vector(0)",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -400,7 +400,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))",
+          "expr": "round(sum(sum by ($cluster_label) ((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -412,7 +412,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "label_replace(count_values(\"whole\", round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
+          "expr": "label_replace(count_values(\"whole\", round(sum(sum by ($cluster_label) ((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))))), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
           "instant": true,
           "range": false,
           "format": "table",
@@ -1038,8 +1038,7 @@
               "Time": true,
               "Value": true,
               "dest_server": true,
-              "dest_namespace": true,
-              "namespace": true
+              "dest_namespace": true
             },
             "indexByName": {
               "project": 1,
@@ -1093,7 +1092,7 @@
                 "value": [
                   {
                     "title": "Show only ${__value.raw} on this dashboard",
-                    "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
+                    "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}&var-src=${__data.fields[\"Argo CD cluster\"]}&var-namespace=${__data.fields[\"Argo CD instance\"]}"
                   }
                 ]
               },
@@ -1370,6 +1369,18 @@
                 "value": 92
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Argo CD instance"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
           }
         ]
       },
@@ -1397,7 +1408,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "count(count by ($cluster_label, namespace, name) ((argocd_app_condition{$cluster_label=~\"$src\", namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) or vector(0)",
+          "expr": "sum (count by ($cluster_label) (count by ($cluster_label, namespace, name) ((argocd_app_condition{$cluster_label=~\"$src\", namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))) or vector(0)",
           "legendFormat": "Errors",
           "instant": true,
           "range": false
@@ -1408,7 +1419,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "count(count by ($cluster_label, namespace, name) ((argocd_app_condition{$cluster_label=~\"$src\", namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Warning\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) or vector(0)",
+          "expr": "sum (count by ($cluster_label) (count by ($cluster_label, namespace, name) ((argocd_app_condition{$cluster_label=~\"$src\", namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Warning\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))) or vector(0)",
           "legendFormat": "Warnings",
           "instant": true,
           "range": false
@@ -1545,8 +1556,7 @@
           "options": {
             "excludeByName": {
               "Time": true,
-              "Value": true,
-              "namespace": true
+              "Value": true
             },
             "indexByName": {
               "name": 1,
@@ -1588,7 +1598,7 @@
                 "value": [
                   {
                     "title": "Show only ${__value.raw} on this dashboard",
-                    "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
+                    "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}&var-src=${__data.fields[\"Argo CD cluster\"]}&var-namespace=${__data.fields[\"Argo CD instance\"]}"
                   }
                 ]
               },
@@ -1664,6 +1674,18 @@
               {
                 "id": "custom.width",
                 "value": 92
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Argo CD instance"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
               }
             ]
           }
@@ -1784,8 +1806,7 @@
           "options": {
             "excludeByName": {
               "Time": true,
-              "Value #D": true,
-              "namespace": true
+              "Value #D": true
             },
             "indexByName": {
               "name": 1,
@@ -1851,7 +1872,7 @@
                 "value": [
                   {
                     "title": "Show only ${__value.raw} on this dashboard",
-                    "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
+                    "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}&var-src=${__data.fields[\"Argo CD cluster\"]}&var-namespace=${__data.fields[\"Argo CD instance\"]}"
                   }
                 ]
               },
@@ -2004,6 +2025,18 @@
               {
                 "id": "custom.width",
                 "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Argo CD instance"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
               }
             ]
           }
@@ -3803,7 +3836,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by (name) (max by ($cluster_label, name) (workqueue_depth{$cluster_label=~\"$src\", namespace=~\"$namespace\"}))",
+          "expr": "max by (name) (max by ($cluster_label, name) (workqueue_depth{$cluster_label=~\"$src\", namespace=~\"$namespace\", name=~\"app_.*|project_.*\"}))",
           "legendFormat": "{{name}}",
           "format": "time_series",
           "instant": false,
@@ -4308,7 +4341,7 @@
       "gridPos": {
         "x": 0,
         "y": 89,
-        "w": 6,
+        "w": 5,
         "h": 4
       },
       "targets": [
@@ -4370,7 +4403,7 @@
       "gridPos": {
         "x": 0,
         "y": 93,
-        "w": 6,
+        "w": 5,
         "h": 4
       },
       "targets": [
@@ -4380,7 +4413,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "(sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) - sum (sum by ($cluster_label) (crossplane_managed_resource_ready))) or vector(0)",
+          "expr": "sum (clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0)) or (sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) * 0)",
           "instant": false,
           "range": true
         },
@@ -4435,6 +4468,17 @@
               "options": {
                 "0": {
                   "text": "None",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "No data",
+                  "color": "#8e8e8e",
                   "index": 0
                 }
               }
@@ -4514,7 +4558,7 @@
       "gridPos": {
         "x": 0,
         "y": 97,
-        "w": 6,
+        "w": 5,
         "h": 4
       },
       "targets": [
@@ -4524,7 +4568,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "(sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) - sum (sum by ($cluster_label) (crossplane_managed_resource_synced))) or vector(0)",
+          "expr": "sum (clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0)) or (sum (sum by ($cluster_label) (crossplane_managed_resource_exists)) * 0)",
           "instant": false,
           "range": true
         },
@@ -4579,6 +4623,17 @@
               "options": {
                 "0": {
                   "text": "None",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "No data",
+                  "color": "#8e8e8e",
                   "index": 0
                 }
               }
@@ -4650,15 +4705,15 @@
       "id": 704,
       "type": "table",
       "title": "Crossplane kinds with resources not Ready or not Synced",
-      "description": "One row per cluster and Crossplane kind that has resources not Ready or not Synced. Same source as the tiles (the providers' own metrics, no extra setup), so the numbers add up to them. Cluster is the value of the cluster label on the Crossplane metrics. Not filtered by the selections above. Which resources, and why, needs the per-resource metric crossplane:mr_condition: see \"All Crossplane resources\" in the Crossplane details row.",
+      "description": "One row per cluster and Crossplane kind that has resources not Ready or not Synced, from the providers' own metrics (crossplane_managed_resource_exists/ready/synced), the same numbers as the tiles: the rows add up to them. Kind is the short kind name; API group/version is next to it. Empty means no kind has problems, or the provider metrics are missing: then the tiles say No data. Not filtered by the selections above. Ad-hoc filters (Filters) also apply here, so they can empty this table.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
       },
       "gridPos": {
-        "x": 6,
+        "x": 5,
         "y": 89,
-        "w": 10,
+        "w": 12,
         "h": 12
       },
       "targets": [
@@ -4668,7 +4723,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) and on ($cluster_label, gvk) ((sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_ready)) > 0 or (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_synced)) > 0)",
+          "expr": "label_replace(label_replace(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) and on ($cluster_label, gvk) (clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) > 0 or clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) > 0), \"kind\", \"$1\", \"gvk\", \".*Kind=(.*)\"), \"apiversion\", \"$1\", \"gvk\", \"([^,]*),.*\")",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4679,7 +4734,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_ready)) and on ($cluster_label, gvk) ((sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_ready)) > 0 or (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_synced)) > 0)",
+          "expr": "label_replace(label_replace(clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) and on ($cluster_label, gvk) (clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) > 0 or clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) > 0), \"kind\", \"$1\", \"gvk\", \".*Kind=(.*)\"), \"apiversion\", \"$1\", \"gvk\", \"([^,]*),.*\")",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4690,7 +4745,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_synced)) and on ($cluster_label, gvk) ((sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_ready)) > 0 or (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_synced)) > 0)",
+          "expr": "label_replace(label_replace(clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) and on ($cluster_label, gvk) (clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) > 0 or clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) > 0), \"kind\", \"$1\", \"gvk\", \".*Kind=(.*)\"), \"apiversion\", \"$1\", \"gvk\", \"([^,]*),.*\")",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4705,18 +4760,22 @@
           "id": "organize",
           "options": {
             "excludeByName": {
-              "Time": true
+              "Time": true,
+              "gvk": true
             },
             "indexByName": {
               "env": 0,
-              "gvk": 1,
+              "kind": 1,
               "Value #A": 2,
               "Value #B": 3,
-              "Value #C": 4
+              "Value #C": 4,
+              "apiversion": 5,
+              "gvk": 6
             },
             "renameByName": {
               "env": "Cluster",
-              "gvk": "Kind (group/version, Kind)",
+              "kind": "Kind",
+              "apiversion": "API group/version",
               "Value #A": "Total",
               "Value #B": "Not Ready",
               "Value #C": "Not Synced"
@@ -4745,7 +4804,7 @@
             },
             "minWidth": 60
           },
-          "noValue": "✓ Every Crossplane resource is Ready and Synced"
+          "noValue": "No kinds with problems. If the tiles say No data, the provider metrics are missing."
         },
         "overrides": [
           {
@@ -4891,12 +4950,24 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Kind (group/version, Kind)"
+              "options": "Kind"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 370
+                "value": 250
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "API group/version"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
               }
             ]
           }
@@ -4942,7 +5013,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists))",
+              "expr": "label_replace(label_replace(sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists)), \"kind\", \"$1\", \"gvk\", \".*Kind=(.*)\"), \"apiversion\", \"$1\", \"gvk\", \"([^,]*),.*\")",
               "refId": "A",
               "range": false,
               "instant": true,
@@ -4953,7 +5024,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists)) - sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready))",
+              "expr": "label_replace(label_replace(sum by (gvk) (clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0)), \"kind\", \"$1\", \"gvk\", \".*Kind=(.*)\"), \"apiversion\", \"$1\", \"gvk\", \"([^,]*),.*\")",
               "refId": "B",
               "range": false,
               "instant": true,
@@ -4964,7 +5035,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists)) - sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced))",
+              "expr": "label_replace(label_replace(sum by (gvk) (clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0)), \"kind\", \"$1\", \"gvk\", \".*Kind=(.*)\"), \"apiversion\", \"$1\", \"gvk\", \"([^,]*),.*\")",
               "refId": "C",
               "range": false,
               "instant": true,
@@ -4980,19 +5051,23 @@
               "id": "organize",
               "options": {
                 "excludeByName": {
-                  "Time": true
+                  "Time": true,
+                  "gvk": true
                 },
                 "renameByName": {
-                  "gvk": "Kind (group/version, Kind)",
+                  "kind": "Kind",
+                  "apiversion": "API group/version",
                   "Value #A": "Total",
                   "Value #B": "Not Ready",
                   "Value #C": "Not Synced"
                 },
                 "indexByName": {
-                  "gvk": 0,
+                  "kind": 0,
                   "Value #A": 1,
                   "Value #B": 2,
-                  "Value #C": 3
+                  "Value #C": 3,
+                  "apiversion": 4,
+                  "gvk": 5
                 }
               }
             },
@@ -5151,12 +5226,24 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Kind (group/version, Kind)"
+                  "options": "Kind"
                 },
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 370
+                    "value": 250
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "API group/version"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 280
                   }
                 ]
               }
@@ -5723,8 +5810,7 @@
                   "Time": true,
                   "Value": true,
                   "dest_server": true,
-                  "dest_namespace": true,
-                  "namespace": true
+                  "dest_namespace": true
                 },
                 "indexByName": {
                   "project": 1,
@@ -5778,7 +5864,7 @@
                     "value": [
                       {
                         "title": "Show only ${__value.raw} on this dashboard",
-                        "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
+                        "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}&var-src=${__data.fields[\"Argo CD cluster\"]}&var-namespace=${__data.fields[\"Argo CD instance\"]}"
                       }
                     ]
                   },
@@ -6055,6 +6141,18 @@
                     "value": 92
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD instance"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
               }
             ]
           },
@@ -6166,8 +6264,7 @@
               "id": "organize",
               "options": {
                 "excludeByName": {
-                  "Time": true,
-                  "namespace": true
+                  "Time": true
                 },
                 "indexByName": {
                   "name": 1,
@@ -6215,7 +6312,7 @@
                     "value": [
                       {
                         "title": "Show only ${__value.raw} on this dashboard",
-                        "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
+                        "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}&var-src=${__data.fields[\"Argo CD cluster\"]}&var-namespace=${__data.fields[\"Argo CD instance\"]}"
                       }
                     ]
                   },
@@ -6394,6 +6491,18 @@
                     "value": 140
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD instance"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
               }
             ]
           },
@@ -6427,7 +6536,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "count(round(sum by ($cluster_label, namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0) or vector(0)",
+              "expr": "sum (count by ($cluster_label) (round(sum by ($cluster_label, namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0)) or vector(0)",
               "instant": true,
               "range": false,
               "format": "time_series",
@@ -6592,7 +6701,7 @@
                     "value": [
                       {
                         "title": "Show only ${__value.raw} on this dashboard",
-                        "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}"
+                        "url": "/d/argocd-sync-activity/argo-cd-sync-activity?${__url_time_range}&${ds:queryparam}&${cluster_label:queryparam}&var-app=${__value.raw}&var-src=${__data.fields[\"Argo CD cluster\"]}&var-namespace=${__data.fields[\"Argo CD instance\"]}"
                       }
                     ]
                   },
@@ -6665,6 +6774,18 @@
                     "value": 140
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD instance"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
               }
             ]
           },
@@ -6689,9 +6810,7 @@
             {
               "id": "organize",
               "options": {
-                "excludeByName": {
-                  "namespace": true
-                },
+                "excludeByName": {},
                 "indexByName": {
                   "name": 1,
                   "Trend #A": 2,
@@ -7084,9 +7203,9 @@
         "uid": "${ds}"
       },
       "gridPos": {
-        "x": 16,
+        "x": 17,
         "y": 89,
-        "w": 8,
+        "w": 7,
         "h": 12
       },
       "targets": [
@@ -7096,10 +7215,10 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_ready)) > 0",
+          "expr": "label_replace(label_replace(clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) and on ($cluster_label, gvk) (max_over_time((clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0))[$__range:$__interval]) > 0), \"kind\", \"$1\", \"gvk\", \".*Kind=(.*)\"), \"apiversion\", \"$1\", \"gvk\", \"([^,]*),.*\")",
           "instant": false,
           "range": true,
-          "legendFormat": "Not Ready · {{gvk}} ({{$cluster_label}})"
+          "legendFormat": "Not Ready · {{kind}} ({{$cluster_label}})"
         },
         {
           "refId": "B",
@@ -7107,10 +7226,10 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - sum by ($cluster_label, gvk) (crossplane_managed_resource_synced)) > 0",
+          "expr": "label_replace(label_replace(clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0) and on ($cluster_label, gvk) (max_over_time((clamp_min(sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) - (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced) or sum by ($cluster_label, gvk) (crossplane_managed_resource_exists) * 0), 0))[$__range:$__interval]) > 0), \"kind\", \"$1\", \"gvk\", \".*Kind=(.*)\"), \"apiversion\", \"$1\", \"gvk\", \"([^,]*),.*\")",
           "instant": false,
           "range": true,
-          "legendFormat": "Not Synced · {{gvk}} ({{$cluster_label}})"
+          "legendFormat": "Not Synced · {{kind}} ({{$cluster_label}})"
         }
       ],
       "fieldConfig": {
@@ -7121,9 +7240,24 @@
             "lineInterpolation": "stepAfter"
           },
           "decimals": 0,
-          "noValue": "✓ No Crossplane resource was not Ready or not Synced in this time range"
+          "noValue": "Nothing was not Ready or not Synced in this range (or the provider metrics are missing: see the tiles)"
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "shades",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byFrameRefID",
@@ -7138,6 +7272,13 @@
                     10,
                     10
                   ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "shades",
+                  "fixedColor": "orange"
                 }
               }
             ]
@@ -7155,7 +7296,7 @@
           "sort": "desc"
         }
       },
-      "description": "How many resources of each kind were not Ready (solid) or not Synced (dashed) over the time range, per cluster. From the providers' own metrics, like the tiles. Not filtered by the selections above."
+      "description": "Per cluster and kind: how many resources were not Ready (red, solid) or not Synced (orange, dashed). Only kinds that had a problem in the window are drawn; when they recover the line drops to 0. From the providers' own metrics, like the tiles. Not filtered by the selections above."
     }
   ],
   "annotations": {
