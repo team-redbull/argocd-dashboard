@@ -131,6 +131,34 @@ The same server URL under two hubs (for example `https://kubernetes.default.svc`
 - Corrected stale descriptions: the ad-hoc Filters, panel 108 (mentioned a bar it no longer has), 511, the Crossplane lists, and the row titles, which now name the filters they follow.
 - The panels inside the collapsed "Details" row now sit directly under it in the JSON (they had stale y positions).
 
+### 9. The Crossplane list said "all Ready" while the tiles showed problems
+
+**What was seen (real setup):** the tiles showed 966 resources, Not Ready 5 / 966 and Not Synced 14 / 966. The list next to them said "✓ All Crossplane resources of the selected apps are Ready and Synced", and every per-application and per-resource table was empty. Only "per kind" had data.
+
+**Why:** the section used two different sources:
+
+| Source | What it has | Used by |
+|---|---|---|
+| `crossplane_managed_resource_exists/ready/synced` | counts per kind (`gvk`), exported by every Crossplane provider, no setup needed | the tiles, "per kind" |
+| `crossplane:mr_condition` | one series per resource (name, app, Ready/Synced, reason); needs kube-state-metrics custom-resource-state config **and** a recording rule | the list, "per application", "all resources", the trend |
+
+The real setup does not have `crossplane:mr_condition`, so every panel built on it was empty. The list's no-data text was "all Ready and Synced", so an empty result looked like good news.
+
+**Fix:**
+- **The list next to the tiles** ("Crossplane kinds with resources not Ready or not Synced") now reads the same provider metrics as the tiles. It has one row per cluster and kind with problems, so its rows add up to the tile numbers. Its "✓ Every Crossplane resource is Ready and Synced" message can now only appear when that is true.
+  ```promql
+  # rows: kinds where something is not Ready or not Synced
+  E  = sum by ($cluster_label, gvk) (crossplane_managed_resource_exists)
+  NR = E - sum by ($cluster_label, gvk) (crossplane_managed_resource_ready)
+  NS = E - sum by ($cluster_label, gvk) (crossplane_managed_resource_synced)
+  E and on ($cluster_label, gvk) (NR > 0 or NS > 0)     # Total; NR / NS the same way
+  ```
+- **The trend** ("not Ready / not Synced over time, per kind") also uses the provider metrics: Not Ready solid, Not Synced dashed. It moved up next to the list.
+- **"Crossplane resources per application" and "All Crossplane resources"** genuinely need per-resource data, so their titles now say "(needs crossplane:mr_condition)" and the tables show "No rows" without it. A table's no-data text can't be used for this message: Grafana squeezes it into one narrow column.
+- **To get per-resource detail** (which resource, which app, why), add kube-state-metrics custom-resource-state for the Crossplane managed resources plus the `crossplane:mr_condition` recording rule. Check with `count(crossplane:mr_condition)` in Explore.
+
+The tiles, the list and the trend are not filtered by the selections above (all clusters), so they always agree with each other. The two per-resource tables follow the Argo CD cluster and Application filters.
+
 ### Earlier changes (already in git history)
 
 - **215588f:** fixed 42 queries in 25 panels for promxy (Rule A), and defaulted the cluster label to `env`.
@@ -138,13 +166,24 @@ The same server URL under two hubs (for example `https://kubernetes.default.svc`
 - **9c901f9:** the Crossplane Not Ready / Not Synced tiles use the same `x / total` pattern.
 - **9515f24:** added Rule B to 30 queries in 11 panels, and folded the separate Crossplane dashboard into this one as the collapsed "Crossplane details" row.
 
-## Table column widths
+## Layout and column widths
 
-Every table column has a fixed width, set to fit its longest value or its header (whichever is wider). Name-type columns get about 10% extra (Application, Name, Repo, Server, Condition, Kind…), since real names can be longer than the demo's, as long as the table still fits its panel. A column name has the same width in every table. Spare space stays empty at the right of a table instead of stretching a column. The only column without a fixed width is the sync-history bar chart, which uses the room.
+**Target screen: 1920 px wide.** At that width a full-width panel is 1849 px, and one grid unit (of 24) is about 77 px.
 
-Widths were measured on the demo data. If your names are longer, a cell ends in "…". Widen that column under *Overrides → Fields with name → Column width*.
+**Columns:**
+- Every table column has a fixed width, set to fit its longest value or its header (whichever is wider).
+- Name-type columns (Application, Name, Repo, Server, Condition, Kind…) get about 10% extra, since real names can be longer than the demo's.
+- Count and time columns (Total, Not Ready, Sync runs, Last sync…) have no filter funnel, which saves about 24 px each; filtering a number is not useful.
+- Spare space stays empty at the right of a table instead of stretching a column. The only column without a fixed width is the sync-history bar chart, which uses the room.
 
-"Crossplane resources per kind" and "per application" are stacked at full width, because their columns don't fit in half the screen.
+**Panels:** tables that are tall but narrow sit side by side, each sized so its fitted columns fit:
+- **Problems:** "Apps not Synced & Healthy" (16 units) next to the App conditions tile (8); then "App conditions" (10) next to "Apps with failed syncs" (14).
+- **Crossplane:** the tiles (6), the kinds-with-problems list (10) and the trend (8) in one line.
+- **Crossplane details:** "per kind" over "per application" on the left (12), "All Crossplane resources" on the right (12).
+- **Details:** "Sync runs per app, latest failure first" (13) next to "Sync runs per app and result" (11).
+- Wide tables stay full width: Registered clusters, All applications.
+
+On narrower screens (for example 1280 px), the paired tables scroll sideways inside their panel; nothing is cut off. Widths were measured on the demo data. If your names are longer, a cell ends in "…". Widen that column under *Overrides → Fields with name → Column width*.
 
 ## How changes are checked
 
@@ -153,7 +192,7 @@ Every query change was run against Prometheus, old and new, at the same instant:
 - Queries that gained `$cluster_label` in a grouping return the old values once summed (or maxed) back over the cluster label.
 - With one Argo CD cluster selected, the fixed panels return only that cluster's series.
 
-They were also rendered in Grafana to check that every panel has data, no panels overlap, and no value or header is cut off.
+They were also rendered in Grafana at 1920 px to check that every panel has data, no panels overlap, and no value or header is cut off. The Crossplane section was also checked with no per-resource data: the provider-based panels still fill in, and the two per-resource tables show "No rows" under a title that says what they need.
 
 **Not verified against a real promxy.** The checks ran on a demo stack: two Argo CD hubs (`hub-east`, `hub-west`) with fake metrics, behind a single Prometheus. Before trusting the numbers in your setup, check that:
 
