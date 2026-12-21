@@ -206,6 +206,47 @@ The Argo CD instance column is hidden (`custom.hidden`) rather than removed, so 
 - **9c901f9:** the Crossplane Not Ready / Not Synced tiles use the same `x / total` pattern.
 - **9515f24:** added Rule B to 30 queries in 11 panels, and folded the separate Crossplane dashboard into this one as the collapsed "Crossplane details" row.
 
+## To do: clicking an app opens it in Argo CD
+
+**Wanted:** in "Apps not Synced & Healthy" (panel 107), clicking an application opens that app's page in Argo CD. "Filter the dashboard by this app" stays as the second choice in the click menu. Optionally do the same in the other app tables (512, 513, 6, 108, 7).
+
+**Why it isn't done yet:** the Argo CD hosts are internal and weren't shared. The metrics don't carry the host, and every Argo CD instance has its own, so the dashboard needs a lookup from **Argo CD cluster (`env`) + Argo CD instance (`namespace`)** to the host. Everything else is known. An app's page in Argo CD is always:
+
+```
+<argocd-host>/applications/<namespace>/<app-name>
+```
+
+**How (native Grafana, no plugins), tested on the demo:**
+
+1. **Add the host as a label in query A of panel 107.** Wrap the whole expression:
+   - `label_join` builds a `cluster/instance` key.
+   - Then one `label_replace` per Argo CD instance sets `argocd_host`.
+
+   Add one `label_replace` line per instance. `$1` is not used, and the key must match exactly.
+   ```promql
+   label_replace(
+     label_replace(
+       label_join(<current query A>, "argocd_key", "/", "$cluster_label", "namespace"),
+       "argocd_host", "https://<host of hub-east / openshift-gitops>", "argocd_key", "hub-east/openshift-gitops"),
+     "argocd_host", "https://<host of hub-west / gitops-team-b>", "argocd_key", "hub-west/gitops-team-b")
+   ```
+   - To list the keys, run `count by (env, namespace) (argocd_app_info)` in Explore.
+   - Rows whose key has no line get no `argocd_host`. Their Argo CD link will be broken, so cover every instance.
+   - This is a query change: per Rule B it keeps every label, and promxy is not affected (`label_*` work per series).
+2. **Hide the helper columns.** In the panel's organize transform, exclude `argocd_key`. Hide `argocd_host` with a `custom.hidden` override; don't exclude it, because the link reads it. This is the same pattern as the hidden "Argo CD instance" column.
+3. **Links on the Application column:** add the Argo CD link first and keep the existing filter link second. With two links, Grafana shows a small menu on click.
+   ```json
+   {"title": "Open in Argo CD", "targetBlank": true,
+    "url": "${__data.fields.argocd_host}/applications/${__data.fields[\"Argo CD instance\"]}/${__value.raw}"}
+   ```
+   The existing link, unchanged: `Filter dashboard by this app` (`var-app=${__value.raw}&var-src=...&var-namespace=...`).
+4. **Check it:**
+   - Click an app on each hub; it opens the right Argo CD.
+   - Note the full-width layout check: a hidden column takes no width.
+   - Add a line to this README saying which panels have the link.
+
+**Simpler alternative:** if every host follows one pattern, skip the lookup and build the host in the link directly. For example, OpenShift GitOps routes are `https://<instance>-server-<namespace>.apps.<cluster domain>`. You still need the instance name, which is not always the namespace.
+
 ## Layout and column widths
 
 **Target screen: 1920 px wide.** At that width a full-width panel is 1849 px, and one grid unit (of 24) is about 77 px.
