@@ -388,7 +388,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) or vector(0)",
+          "expr": "round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) or vector(0)",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -400,7 +400,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))",
+          "expr": "round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -412,7 +412,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "label_replace(count_values(\"whole\", round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
+          "expr": "label_replace(count_values(\"whole\", round(sum((((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))), \"unit\", \"suffix: / $1\", \"whole\", \"(.*)\")",
           "instant": true,
           "range": false,
           "format": "table",
@@ -1397,7 +1397,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "count((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or vector(0)",
+          "expr": "count((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or vector(0)",
           "legendFormat": "Errors",
           "instant": true,
           "range": false
@@ -1408,7 +1408,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "count((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Warning\"} and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or vector(0)",
+          "expr": "count((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Warning\"} and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or vector(0)",
           "legendFormat": "Warnings",
           "instant": true,
           "range": false
@@ -1521,7 +1521,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "sort_desc(max by (namespace, name, project, condition) ((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} * 2 or argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\"}) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))",
+          "expr": "sort_desc(max by ($cluster_label, namespace, name, project, condition) ((argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\", condition=~\".*Error\"} * 2 or argocd_app_condition{namespace=~\"$namespace\", project=~\"$project\", name=~\"$app\"}) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1549,16 +1549,18 @@
               "namespace": true
             },
             "indexByName": {
-              "name": 0,
-              "condition": 1,
-              "project": 2,
-              "namespace": 3
+              "name": 1,
+              "condition": 2,
+              "project": 3,
+              "namespace": 4,
+              "env": 0
             },
             "renameByName": {
               "name": "Application",
               "condition": "Condition",
               "project": "Project",
-              "namespace": "Argo CD instance"
+              "namespace": "Argo CD instance",
+              "env": "Argo CD cluster"
             }
           }
         }
@@ -1648,6 +1650,18 @@
                 "value": 120
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Argo CD cluster"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
           }
         ]
       },
@@ -1687,7 +1701,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
+          "expr": "round(sum by ($cluster_label, namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by ($cluster_label, namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1698,7 +1712,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
+          "expr": "round(sum by ($cluster_label, namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by ($cluster_label, namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1709,7 +1723,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "max by (namespace, name) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
+          "expr": "max by ($cluster_label, namespace, name) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1720,7 +1734,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "max by (namespace, name) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
+          "expr": "max by ($cluster_label, namespace, name) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1731,7 +1745,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "(count by (namespace, name) ((max by (namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) == on (namespace, name) group_left max by (namespace, name) (max by (namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))) and on (namespace, name, phase) argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}) * 0 + 2) or (count by (namespace, name) (max by (namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) * 0 + 1)",
+          "expr": "(count by ($cluster_label, namespace, name) ((max by ($cluster_label, namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) == on ($cluster_label, namespace, name) group_left max by ($cluster_label, namespace, name) (max by ($cluster_label, namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))) and on ($cluster_label, namespace, name, phase) argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}) * 0 + 2) or (count by ($cluster_label, namespace, name) (max by ($cluster_label, namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) * 0 + 1)",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1770,13 +1784,14 @@
               "namespace": true
             },
             "indexByName": {
-              "name": 0,
-              "Value #F": 1,
-              "Value #D": 2,
-              "Value #E": 3,
-              "Value #B": 4,
-              "Value #C": 5,
-              "namespace": 6
+              "name": 1,
+              "Value #F": 2,
+              "Value #D": 3,
+              "Value #E": 4,
+              "Value #B": 5,
+              "Value #C": 6,
+              "namespace": 7,
+              "env": 0
             },
             "renameByName": {
               "name": "Application",
@@ -1785,7 +1800,8 @@
               "Value #E": "Last failure",
               "Value #B": "Failed sync runs",
               "Value #C": "Sync runs",
-              "namespace": "Argo CD instance"
+              "namespace": "Argo CD instance",
+              "env": "Argo CD cluster"
             }
           }
         },
@@ -1956,6 +1972,18 @@
               {
                 "id": "custom.width",
                 "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Argo CD cluster"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
               }
             ]
           }
@@ -2241,7 +2269,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "round(sum by (phase) ((clamp_min(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset $__interval), 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset $__interval))) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0",
+          "expr": "round(sum by (phase) ((clamp_min(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset $__interval), 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset $__interval))) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0",
           "instant": false,
           "range": true,
           "format": "time_series",
@@ -2649,7 +2677,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by (server, name, k8s_version) (max by ($cluster_label, server, name, k8s_version) (argocd_cluster_info{namespace=~\"$namespace\", server=~\"$dest_cluster\"}))",
+          "expr": "max by ($cluster_label, server, name, k8s_version) (argocd_cluster_info{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2661,7 +2689,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "min by (server) (min by ($cluster_label, server) (argocd_cluster_connection_status{namespace=~\"$namespace\", server=~\"$dest_cluster\"}))",
+          "expr": "min by ($cluster_label, server) (argocd_cluster_connection_status{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2673,7 +2701,7 @@
             "uid": "${ds}"
           },
           "refId": "C",
-          "expr": "sum by (server) (count by ($cluster_label, server) (label_replace(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}, \"server\", \"$1\", \"dest_server\", \"(.*)\")))",
+          "expr": "sum by ($cluster_label, server) (count by ($cluster_label, server) (label_replace(argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}, \"server\", \"$1\", \"dest_server\", \"(.*)\")))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2685,7 +2713,7 @@
             "uid": "${ds}"
           },
           "refId": "D",
-          "expr": "max by (server) (max by ($cluster_label, server) (argocd_cluster_cache_age_seconds{namespace=~\"$namespace\", server=~\"$dest_cluster\"}))",
+          "expr": "max by ($cluster_label, server) (argocd_cluster_cache_age_seconds{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2697,7 +2725,7 @@
             "uid": "${ds}"
           },
           "refId": "E",
-          "expr": "max by (server) (max by ($cluster_label, server) (argocd_cluster_api_resource_objects{namespace=~\"$namespace\", server=~\"$dest_cluster\"}))",
+          "expr": "max by ($cluster_label, server) (argocd_cluster_api_resource_objects{namespace=~\"$namespace\", server=~\"$dest_cluster\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2743,13 +2771,14 @@
               "Value #A": true
             },
             "indexByName": {
-              "name": 0,
-              "Value #B": 1,
-              "k8s_version": 2,
-              "Value #C": 3,
-              "Value #D": 4,
-              "Value #E": 5,
-              "server": 6
+              "name": 1,
+              "Value #B": 2,
+              "k8s_version": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6,
+              "server": 7,
+              "env": 0
             },
             "renameByName": {
               "name": "Cluster",
@@ -2758,7 +2787,8 @@
               "Value #C": "Apps",
               "Value #D": "Cache age",
               "Value #E": "Cached API objects",
-              "server": "Server"
+              "server": "Server",
+              "env": "Argo CD cluster"
             }
           }
         }
@@ -2922,6 +2952,18 @@
               {
                 "id": "custom.width",
                 "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Argo CD cluster"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
               }
             ]
           }
@@ -4563,7 +4605,7 @@
       "id": 704,
       "type": "table",
       "title": "Crossplane resources not Ready or Synced, not Ready first",
-      "description": "One row per managed resource that is not Ready or not Synced, with the reason Crossplane gives. Application is the Argo CD app that manages the resource; click it to filter this dashboard to it. Needs the crossplane:mr_condition recording rule (kube-state-metrics custom resource state); the full Crossplane dashboard has the details.",
+      "description": "One row per managed resource that is not Ready or not Synced, with the reason Crossplane gives. Application is the Argo CD app that manages the resource; click it to filter this dashboard to it. Needs the crossplane:mr_condition recording rule (kube-state-metrics custom resource state); The Crossplane details row below has per-kind and per-application views.",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds}"
@@ -4581,7 +4623,7 @@
             "uid": "${ds}"
           },
           "refId": "A",
-          "expr": "max by (app, customresource_kind, name) (max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"}))",
+          "expr": "max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4592,7 +4634,7 @@
             "uid": "${ds}"
           },
           "refId": "B",
-          "expr": "max by (app, customresource_kind, name) (max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Synced\", app=~\"$app\"}))",
+          "expr": "max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Synced\", app=~\"$app\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4603,7 +4645,7 @@
             "uid": "${ds}"
           },
           "refId": "C",
-          "expr": "max by (app, customresource_kind, name, ready_reason) (label_replace(crossplane:mr_condition{type=\"Ready\", app=~\"$app\"} == 0, \"ready_reason\", \"$1\", \"reason\", \"(.*)\"))",
+          "expr": "max by ($cluster_label, app, customresource_kind, name, ready_reason) (label_replace(crossplane:mr_condition{type=\"Ready\", app=~\"$app\"} == 0, \"ready_reason\", \"$1\", \"reason\", \"(.*)\"))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4614,7 +4656,7 @@
             "uid": "${ds}"
           },
           "refId": "D",
-          "expr": "max by (app, customresource_kind, name, synced_reason) (label_replace(crossplane:mr_condition{type=\"Synced\", app=~\"$app\"} == 0, \"synced_reason\", \"$1\", \"reason\", \"(.*)\"))",
+          "expr": "max by ($cluster_label, app, customresource_kind, name, synced_reason) (label_replace(crossplane:mr_condition{type=\"Synced\", app=~\"$app\"} == 0, \"synced_reason\", \"$1\", \"reason\", \"(.*)\"))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -4676,11 +4718,12 @@
               "Value #B": true
             },
             "indexByName": {
-              "app": 0,
-              "customresource_kind": 1,
-              "name": 2,
-              "ready_reason": 3,
-              "synced_reason": 4
+              "app": 1,
+              "customresource_kind": 2,
+              "name": 3,
+              "ready_reason": 4,
+              "synced_reason": 5,
+              "env": 0
             },
             "renameByName": {
               "app": "Application",
@@ -4689,7 +4732,8 @@
               "Value #A": "Ready",
               "ready_reason": "Why not Ready",
               "Value #B": "Synced",
-              "synced_reason": "Why not Synced"
+              "synced_reason": "Why not Synced",
+              "env": "Argo CD cluster"
             }
           }
         }
@@ -4843,6 +4887,18 @@
                 "value": 150
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Argo CD cluster"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
           }
         ]
       },
@@ -4852,11 +4908,756 @@
         "footer": {
           "show": false
         }
+      }
+    },
+    {
+      "id": 608,
+      "type": "row",
+      "collapsed": true,
+      "title": "Crossplane details (per kind, per application, all resources)",
+      "gridPos": {
+        "x": 0,
+        "y": 109,
+        "w": 24,
+        "h": 1
       },
-      "links": [
+      "panels": [
         {
-          "title": "Full Crossplane dashboard",
-          "url": "/d/crossplane-app-status?${__url_time_range}&${ds:queryparam}&${app:queryparam}"
+          "id": 711,
+          "type": "table",
+          "title": "Crossplane resources per kind",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 110,
+            "w": 12,
+            "h": 6
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists))",
+              "refId": "A",
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists)) - sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_ready))",
+              "refId": "B",
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_exists)) - sum by (gvk) (sum by ($cluster_label, gvk) (crossplane_managed_resource_synced))",
+              "refId": "C",
+              "range": false,
+              "instant": true,
+              "format": "table"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "gvk": "Kind (group/version, Kind)",
+                  "Value #A": "Total",
+                  "Value #B": "Not Ready",
+                  "Value #C": "Not Synced",
+                  "env": "Argo CD cluster"
+                },
+                "indexByName": {
+                  "gvk": 0,
+                  "Value #A": 1,
+                  "Value #B": 2,
+                  "Value #C": 3
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Not Ready",
+                    "desc": true
+                  }
+                ]
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "filterable": true,
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "minWidth": 60
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Total"
+                },
+                "properties": [
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Not Ready"
+                },
+                "properties": [
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "#0aac23",
+                          "value": null
+                        },
+                        {
+                          "color": "#dc3c3d",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 110
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Not Synced"
+                },
+                "properties": [
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "#0aac23",
+                          "value": null
+                        },
+                        {
+                          "color": "#dc3c3d",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 110
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": false
+            }
+          },
+          "description": "Managed resources of each Crossplane kind, and how many are not Ready or not Synced. From the providers' own metrics (no extra setup). Not filtered by the selections above."
+        },
+        {
+          "id": 712,
+          "type": "table",
+          "title": "Crossplane resources per application",
+          "description": "Each Argo CD application that manages Crossplane resources: how many, and how many are not Ready or not Synced. Needs the crossplane:mr_condition recording rule. Filtered by Application.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 110,
+            "w": 12,
+            "h": 6
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "count by ($cluster_label, app) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
+              "refId": "A",
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
+              "refId": "B",
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{type=\"Synced\", app=~\"$app\"})",
+              "refId": "C",
+              "range": false,
+              "instant": true,
+              "format": "table"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "app": "Application",
+                  "Value #A": "Resources",
+                  "Value #B": "Not Ready",
+                  "Value #C": "Not Synced",
+                  "env": "Argo CD cluster"
+                },
+                "indexByName": {
+                  "env": 0,
+                  "app": 1,
+                  "Value #A": 2,
+                  "Value #B": 3,
+                  "Value #C": 4
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Not Ready",
+                    "desc": true
+                  }
+                ]
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "filterable": true,
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "minWidth": 60
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 110
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Resources"
+                },
+                "properties": [
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Not Ready"
+                },
+                "properties": [
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "#0aac23",
+                          "value": null
+                        },
+                        {
+                          "color": "#dc3c3d",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Not Synced"
+                },
+                "properties": [
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "#0aac23",
+                          "value": null
+                        },
+                        {
+                          "color": "#dc3c3d",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 95
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": false
+            }
+          }
+        },
+        {
+          "id": 713,
+          "type": "table",
+          "title": "All Crossplane resources",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 116,
+            "w": 24,
+            "h": 9
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Ready\", app=~\"$app\"})",
+              "refId": "A",
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "max by ($cluster_label, app, customresource_kind, name) (crossplane:mr_condition{type=\"Synced\", app=~\"$app\"})",
+              "refId": "B",
+              "range": false,
+              "instant": true,
+              "format": "table"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "app": 1,
+                  "customresource_kind": 2,
+                  "name": 3,
+                  "Value #A": 4,
+                  "Value #B": 5,
+                  "env": 0
+                },
+                "renameByName": {
+                  "app": "Application",
+                  "customresource_kind": "Kind",
+                  "name": "Name",
+                  "Value #A": "Ready",
+                  "Value #B": "Synced",
+                  "env": "Argo CD cluster"
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Ready"
+                  }
+                ]
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "filterable": true,
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "minWidth": 60
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 110
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Application"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 200
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Kind"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Ready"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "1": {
+                            "text": "✓ True",
+                            "color": "#0aac23",
+                            "index": 0
+                          },
+                          "0": {
+                            "text": "✕ False",
+                            "color": "#dc3c3d",
+                            "index": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Synced"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "1": {
+                            "text": "✓ True",
+                            "color": "#0aac23",
+                            "index": 0
+                          },
+                          "0": {
+                            "text": "✕ False",
+                            "color": "#dc3c3d",
+                            "index": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": false
+            }
+          },
+          "description": "Every managed resource with its Ready and Synced state, not Ready first. Needs the crossplane:mr_condition recording rule. Filtered by Application."
+        },
+        {
+          "id": 714,
+          "type": "timeseries",
+          "title": "Crossplane resources not Ready over time, per application",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 125,
+            "w": 24,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds}"
+              },
+              "expr": "sum by ($cluster_label, app) (1 - crossplane:mr_condition{type=\"Ready\", app=~\"$app\"}) > 0",
+              "refId": "A",
+              "range": true,
+              "instant": false,
+              "format": "time_series",
+              "legendFormat": "{{app}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineInterpolation": "stepAfter"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "How many resources each application had not Ready over the time range. Needs the crossplane:mr_condition recording rule. Filtered by Application."
         }
       ]
     },
@@ -5278,7 +6079,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
+              "expr": "round(sum by ($cluster_label, namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by ($cluster_label, namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
               "instant": true,
               "range": false,
               "format": "table"
@@ -5289,7 +6090,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by (namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
+              "expr": "round(sum by ($cluster_label, namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) or group by ($cluster_label, namespace, name) (group by ($cluster_label, namespace, name) (argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 0",
               "instant": true,
               "range": false,
               "format": "table"
@@ -5300,7 +6101,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "max by (namespace, name) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
+              "expr": "max by ($cluster_label, namespace, name) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
               "instant": true,
               "range": false,
               "format": "table"
@@ -5311,7 +6112,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "max by (namespace, name) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
+              "expr": "max by ($cluster_label, namespace, name) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
               "instant": true,
               "range": false,
               "format": "table"
@@ -5322,7 +6123,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "(count by (namespace, name) ((max by (namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) == on (namespace, name) group_left max by (namespace, name) (max by (namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))) and on (namespace, name, phase) argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}) * 0 + 2) or (count by (namespace, name) (max by (namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) * 0 + 1)",
+              "expr": "(count by ($cluster_label, namespace, name) ((max by ($cluster_label, namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) == on ($cluster_label, namespace, name) group_left max by ($cluster_label, namespace, name) (max by ($cluster_label, namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})))) and on ($cluster_label, namespace, name, phase) argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}) * 0 + 2) or (count by ($cluster_label, namespace, name) (max by ($cluster_label, namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"}))) * 0 + 1)",
               "instant": true,
               "range": false,
               "format": "table"
@@ -5360,13 +6161,14 @@
                   "namespace": true
                 },
                 "indexByName": {
-                  "name": 0,
-                  "Value #F": 1,
-                  "Value #D": 2,
-                  "Value #E": 3,
-                  "Value #B": 4,
-                  "Value #C": 5,
-                  "namespace": 6
+                  "name": 1,
+                  "Value #F": 2,
+                  "Value #D": 3,
+                  "Value #E": 4,
+                  "Value #B": 5,
+                  "Value #C": 6,
+                  "namespace": 7,
+                  "env": 0
                 },
                 "renameByName": {
                   "name": "Application",
@@ -5375,7 +6177,8 @@
                   "Value #E": "Last failure",
                   "Value #B": "Failed sync runs",
                   "Value #C": "Sync runs",
-                  "namespace": "Argo CD instance"
+                  "namespace": "Argo CD instance",
+                  "env": "Argo CD cluster"
                 }
               }
             }
@@ -5550,6 +6353,18 @@
                     "value": 110
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  }
+                ]
               }
             ]
           },
@@ -5583,7 +6398,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "count(round(sum by (namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0) or vector(0)",
+              "expr": "count(round(sum by ($cluster_label, namespace, name) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0) or vector(0)",
               "instant": true,
               "range": false,
               "format": "time_series",
@@ -5719,7 +6534,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "max by (namespace, name) ((round(sum by (namespace, name) ((clamp_min(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset $__interval), 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset $__interval))) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0) * 0 + 2) or max by (namespace, name) ((round(sum by (namespace, name) ((clamp_min(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset $__interval), 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset $__interval))) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0) * 0 + 1)",
+              "expr": "max by ($cluster_label, namespace, name) ((round(sum by ($cluster_label, namespace, name) ((clamp_min(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset $__interval), 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\", phase=~\"Failed|Error\"}[1d] offset $__interval))) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0) * 0 + 2) or max by ($cluster_label, namespace, name) ((round(sum by ($cluster_label, namespace, name) ((clamp_min(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset $__interval), 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset $__interval))) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0) * 0 + 1)",
               "instant": false,
               "range": true,
               "format": "time_series",
@@ -5809,6 +6624,18 @@
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  }
+                ]
               }
             ]
           },
@@ -5837,14 +6664,16 @@
                   "namespace": true
                 },
                 "indexByName": {
-                  "name": 0,
-                  "Trend #A": 1,
-                  "namespace": 2
+                  "name": 1,
+                  "Trend #A": 2,
+                  "namespace": 3,
+                  "env": 0
                 },
                 "renameByName": {
                   "name": "Application",
                   "namespace": "Argo CD instance",
-                  "Trend #A": "Sync history (green ok, red failed)"
+                  "Trend #A": "Sync history (green ok, red failed)",
+                  "env": "Argo CD cluster"
                 }
               }
             }
@@ -5871,7 +6700,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "max by (namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
+              "expr": "max by ($cluster_label, namespace, name, phase) ((max_over_time(timestamp((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} - last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m) > 0) or (argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless last_over_time(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[1d] offset 1m)))[$__range:1m]) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) * 1000",
               "refId": "A",
               "range": false,
               "instant": true,
@@ -5882,7 +6711,7 @@
                 "type": "prometheus",
                 "uid": "${ds}"
               },
-              "expr": "round(sum by (namespace, name, phase) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on (namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0",
+              "expr": "round(sum by ($cluster_label, namespace, name, phase) (((argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} unless argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"} offset $__range) or increase(argocd_app_sync_total{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", name=~\"$app\", dry_run!=\"true\"}[$__range])) and on ($cluster_label, namespace, name) argocd_app_info{$cluster_label=~\"$src\", namespace=~\"$namespace\", dest_server=~\"$dest_cluster\", project=~\"$project\", dest_namespace=~\"$dest_ns\", name=~\"$app\"})) > 0",
               "refId": "B",
               "range": false,
               "instant": true,
@@ -5902,18 +6731,20 @@
                   "namespace": true
                 },
                 "indexByName": {
-                  "name": 0,
-                  "phase": 1,
-                  "Value #A": 2,
-                  "Value #B": 3,
-                  "namespace": 4
+                  "name": 1,
+                  "phase": 2,
+                  "Value #A": 3,
+                  "Value #B": 4,
+                  "namespace": 5,
+                  "env": 0
                 },
                 "renameByName": {
                   "Value #A": "Last sync",
                   "namespace": "Argo CD instance",
                   "name": "Application",
                   "phase": "Result",
-                  "Value #B": "Sync runs in range"
+                  "Value #B": "Sync runs in range",
+                  "env": "Argo CD cluster"
                 }
               }
             },
@@ -6035,6 +6866,18 @@
                   "options": "Application"
                 },
                 "properties": []
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Argo CD cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  }
+                ]
               }
             ]
           },
@@ -6185,7 +7028,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 109,
+        "y": 110,
         "w": 24,
         "h": 1
       }
