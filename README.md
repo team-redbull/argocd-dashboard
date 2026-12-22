@@ -201,7 +201,7 @@ The Argo CD instance column is hidden (`custom.hidden`) rather than removed, so 
 
 ### 11. "No app conditions" could be a dropped metric (panels 511, 512)
 
-Argo CD exports `argocd_app_condition` only for apps that currently have a condition, so an empty result can't tell "no conditions" apart from "the metric is dropped on the way to Prometheus". Table 512 used to say "✓ No app conditions" in that case. It now says "No app conditions reported. If the Argo CD UI shows some, argocd_app_condition is not reaching Prometheus (see README)", and the descriptions of 511 and 512 explain how to check. Text only; no query changed. The real fix is in the next to-do.
+Argo CD exports `argocd_app_condition` only for apps that currently have a condition, so an empty result can't tell "no conditions" apart from "the metric is off in Argo CD (the default) or dropped on the way to Prometheus". Table 512 used to say "✓ No app conditions" in that case. It now says "No app conditions reported. If the Argo CD UI shows some, argocd_app_condition is not reaching Prometheus (see README)", and the descriptions of 511 and 512 explain how to check. Text only; no query changed. The real fix is in the next to-do.
 
 ### Earlier changes (already in git history)
 
@@ -226,7 +226,41 @@ Caveat: for the cluster that was investigated, its API wasn't reachable, so the 
 
 Not done on purpose: building the filter from `up` so these clusters appear anyway. Their panels would stay empty, so it wouldn't help.
 
-**2. App conditions (511, 512) are empty everywhere.** `argocd_app_condition` is on no cluster's keep list.
+**2. App conditions (511, 512) are empty everywhere.** Two things stop it, and both need fixing:
+
+- **Argo CD doesn't export it by default.** Per the [Argo CD metrics docs](https://argo-cd.readthedocs.io/en/stable/operator-manual/metrics/), condition metrics are off until you list which condition types to report. This is why no cluster has it, whatever the OpenShift GitOps version (seen on 1.22). It isn't a version problem; nothing was removed in Argo CD 3.x (the 3.0 upgrade notes only remove `argocd_app_sync_status`, `argocd_app_health_status` and `argocd_app_created_time`).
+- **It's on no cluster's keep list** (see the list below).
+
+**Turn it on** for each Argo CD instance, listing every condition type, so panel 511 (`.*Error`, `.*Warning`) and table 512 see all of them. In plain Argo CD this is the `controller.metrics.application.conditions` key in `argocd-cmd-params-cm`, or the `--metrics-application-conditions` controller flag, once per type. With the OpenShift GitOps operator, `argocd-cmd-params-cm` is managed by the operator and manual edits are reverted, so set the flags on the `ArgoCD` resource instead:
+
+```yaml
+apiVersion: argoproj.io/v1beta1
+kind: ArgoCD
+metadata:
+  name: openshift-gitops          # each instance
+  namespace: openshift-gitops
+spec:
+  controller:
+    extraCommandArgs:
+      - --metrics-application-conditions=SyncError
+      - --metrics-application-conditions=ComparisonError
+      - --metrics-application-conditions=InvalidSpecError
+      - --metrics-application-conditions=DeletionError
+      - --metrics-application-conditions=UnknownError
+      - --metrics-application-conditions=OrphanedResourceWarning
+      - --metrics-application-conditions=SharedResourceWarning
+      - --metrics-application-conditions=RepeatedResourceWarning
+      - --metrics-application-conditions=ExcludedResourceWarning
+```
+
+Not verified here: that `spec.controller.extraCommandArgs` is accepted by your operator version (check `oc explain argocd.spec.controller.extraCommandArgs`), and the exact list of condition types in your Argo CD version (`oc get applications -A -o jsonpath='{..status.conditions[*].type}'` shows the ones in use). After the controller restarts, check on the controller itself, before the keep list matters:
+
+```
+oc -n openshift-gitops port-forward statefulset/openshift-gitops-application-controller 8082:8082
+curl -s localhost:8082/metrics | grep '^argocd_app_condition'
+```
+
+It only lists apps that have a condition right now, so it can be empty on a healthy instance. Then add `argocd_app_condition` to the keep list (it's already in the list below).
 
 **Fix:** make every cluster's keep list include exactly what this dashboard reads. This is every `argocd_*` name the dashboard uses (checked against the JSON), with `argocd_app_condition` added:
 
